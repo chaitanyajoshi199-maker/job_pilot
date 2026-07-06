@@ -3,12 +3,17 @@ import { Button } from "@/components/ui/button";
 
 export function BottomCTA() {
   return (
-    <section className="relative w-full overflow-hidden bg-background py-32 flex flex-col items-center text-center px-4 border-t border-border">
+    <section className="relative w-full overflow-hidden py-32 flex flex-col items-center text-center px-4 border-t border-border">
       {/* Soft gradient background */}
-      <div 
+      <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[800px] pointer-events-none opacity-40 blur-[100px]"
         style={{
-          background: 'radial-gradient(circle at center, var(--color-accent-light) 0%, transparent 60%)'
+          background: `
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E"),
+            radial-gradient(circle at 20% 50%, #fbcfe893 0%, transparent 50%), 
+            radial-gradient(circle at 80% 30%, #bfdbfe 0%, transparent 50%), 
+            radial-gradient(circle at 60% 80%, #e9d5ff 0%, transparent 50%)
+            `
         }}
       />
 
@@ -16,7 +21,7 @@ export function BottomCTA() {
         <h2 className="text-4xl md:text-5xl font-bold text-text-darkest tracking-tight">
           Your next job search can feel a<br />lot less overwhelming
         </h2>
-        
+
         <p className="text-lg text-text-secondary max-w-[600px]">
           Set up your profile, upload your resume, and start finding matches in minutes.
         </p>

@@ -12,13 +12,13 @@ export function Footer() {
 
         {/* Links */}
         <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">
+          <Link href="/dashboard" className="text-sm font-medium text-text-secondary hover:text-accent transition-colors">
             Dashboard
           </Link>
-          <Link href="/privacy" className="text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">
+          <Link href="/privacy" className="text-sm font-medium text-text-secondary hover:text-accent transition-colors">
             Privacy Policy
           </Link>
-          <Link href="/terms" className="text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">
+          <Link href="/terms" className="text-sm font-medium text-text-secondary hover:text-accent transition-colors">
             Terms & Condition
           </Link>
         </div>

@@ -4,21 +4,26 @@ import { Button } from "@/components/ui/button";
 
 export function Hero() {
   return (
-    <section className="relative w-full overflow-hidden bg-background pt-24 pb-16 flex flex-col items-center text-center px-4">
-      {/* Soft multi-colored pastel mesh gradient */}
-      <div 
-        className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-80 blur-[80px]"
-        style={{
-          background: 'radial-gradient(circle at 20% 50%, #fbcfe8 0%, transparent 50%), radial-gradient(circle at 80% 30%, #bfdbfe 0%, transparent 50%), radial-gradient(circle at 60% 80%, #e9d5ff 0%, transparent 50%)'
-        }}
-      />
+    <section className="relative w-full overflow-hidden pt-24 pb-16 flex flex-col items-center text-center px-4">
 
-      <div className="relative z-10 max-w-3xl flex flex-col items-center gap-6">
+      <div className="relative z-10 w-full flex flex-col items-center gap-6">
+        {/* Soft multi-colored pastel mesh gradient */}
+        <div
+          className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-80 blur-[80px]"
+          style={{
+            background: `
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E"),
+            radial-gradient(circle at 20% 50%, #fbcfe893 0%, transparent 50%), 
+            radial-gradient(circle at 80% 30%, #bfdbfe 0%, transparent 50%), 
+            radial-gradient(circle at 60% 80%, #e9d5ff 0%, transparent 50%)
+            `
+          }}
+        />
         <h1 className="text-[56px] leading-[1.1] font-bold text-text-darkest tracking-tight">
           Job hunting is hard.<br />
           Your tools shouldn&apos;t be.
         </h1>
-        
+
         <p className="text-lg text-text-secondary max-w-[600px]">
           Stop applying blind. JobPilot finds the jobs, researches the companies, and gives you everything you need to stand out.
         </p>
@@ -54,11 +59,11 @@ export function Hero() {
             jobpilot.ai/dashboard
           </div> */}
         </div>
-        <Image 
-          src="/images/dashboard-demo.png" 
-          alt="Dashboard Preview" 
-          width={2000} 
-          height={1000} 
+        <Image
+          src="/images/dashboard-demo.png"
+          alt="Dashboard Preview"
+          width={2000}
+          height={1000}
           className="w-full h-auto object-cover rounded-b-xl"
         />
       </div>
