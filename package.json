@@ -9,10 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@insforge/sdk": "^1.4.3",
     "@radix-ui/react-slot": "^1.3.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.23.0",
     "next": "16.2.9",
+    "posthog-js": "^1.398.0",
+    "posthog-node": "^5.39.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tailwind-merge": "^3.6.0"

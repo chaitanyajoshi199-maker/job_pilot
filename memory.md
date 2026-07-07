@@ -1,44 +1,39 @@
-# Memory — Phase 1: 01 Homepage Implementation
+# Memory — Phase 1: 03 PostHog Initialization
 
-Last updated: 2026-07-06
+Last updated: 2026-07-07 16:07
 
 ## What was built
 
-- Built the complete Homepage matching `landing-page.png` design perfectly.
-- **Global UI:**
-  - Created `components/ui/button.tsx` from scratch with `default`, `secondary`, `ghost`, `link`, and `dark` variants.
-  - Added a tactile "pop-up" hover transition (`-translate-y-0.5`, `shadow-md`) to all buttons globally.
-- **Layout:**
-  - Created `components/layout/Navbar.tsx` and `components/layout/Footer.tsx`. Ensured footer link hover states match the header's purple (`text-accent`) hover effect.
-- **Homepage Sections:**
-  - `components/homepage/Hero.tsx`: Built with a custom multi-colored pastel mesh gradient background.
-  - `components/homepage/Features.tsx`: Built the two split feature sections, wrapped them in a light gray background (`#F9FAFB`), added a textured `repeating-linear-gradient` section divider, and included list guidelines/active accent borders.
-  - `components/homepage/Testimonial.tsx` and `components/homepage/BottomCTA.tsx` implemented.
-- **Structure:** Assembled all components in `app/page.tsx`.
-- **Docs:** Updated `ui-registry.md` with new classes and `progress-tracker.md` marking 01 Homepage as complete.
+- **Client-side PostHog Initialization**:
+  - Created `lib/posthog-client.ts` client setup helper.
+  - Created `components/providers/PostHogProvider.tsx` client component that initializes `posthog-js` on the browser with the `/ingest` reverse proxy endpoint.
+  - Wrapped `app/layout.tsx` root layout with `PostHogProvider` to enable tracking throughout.
+- **Homepage CTA Click Tracking**:
+  - Added the standard `homepage_cta_clicked` event to `code-standards.md`.
+  - Converted `components/layout/Navbar.tsx`, `components/homepage/Hero.tsx`, and `components/homepage/BottomCTA.tsx` to client components and added tracking for their CTA buttons.
+- **Server-side Flushing**:
+  - Awaited `shutdownPostHog()` in `app/dashboard/page.tsx`, `actions/auth.ts`, and `app/(auth)/callback/route.ts` to ensure events are sent immediately before function termination.
+- **Cleanup**:
+  - Deleted the unused `instrumentation-client.ts` file.
 
 ## Decisions made
 
-- **Button Component:** Rolled a custom `Button` component mimicking shadcn API instead of running the CLI, to perfectly enforce the `ui-rules.md` and `landing-page.png` styles. Added a `dark` variant specifically for the CTA buttons which deviated from the generic purple primary color in the tokens.
-- **Asset Structure:** Flattened the nested `public/public/` directory so all images are simply served from `/public/images/` and `/public/logo.png`.
-- **Mesh Gradients:** Used direct CSS `radial-gradient` with raw hex values (`#fbcfe8`, `#bfdbfe`, `#e9d5ff`) for the Hero background because CSS variables layered with opacity and blur were washing out and failing to render.
+- **React SDK integration**: Initialized PostHog via a React Context Provider to correctly hook it into Next.js client-side navigation.
+- **Always Flush Server-side Events**: Appended `await shutdownPostHog()` to all server-side event captures to prevent event drop in serverless environments.
 
 ## Problems solved
 
-- The hero section's mesh background initially rendered as blank/white. We discovered that `mix-blend-multiply` and Tailwind variables with opacity can behave unpredictably. Switched to a robust raw CSS radial-gradient approach that successfully recreated the design.
-- Styling alignment fixes between header and footer links.
-- Implemented specific structural layouts (textured dividers and active list accents) in the Features section to match the mockups perfectly.
+- **Obsolete Instrumentation**: Identified that the wizard-generated `instrumentation-client.ts` was not being executed or compiled by Next.js in browser runtime. Replaced it with the `PostHogProvider` pattern.
 
 ## Current state
 
-- Phase 1: 01 Homepage is 100% complete, visually verified, and built successfully without errors.
-- The project is structurally sound and Next.js dev server is running smoothly.
+- Phase 1: 03 PostHog Initialization is 100% complete and fully verified. Next.js production build (`npm run build`) runs successfully with zero errors.
 
 ## Next session starts with
 
-- Start **Phase 1: 02 Auth**.
-- Check `architecture.md` to see which authentication provider is required, then install and initialize it, setting up the necessary routes (`/login`, `/signup`, `/callback`, etc.).
+- Start **Phase 1: 04 Database Schema**.
+- Set up InsForge tables and storage bucket.
 
 ## Open questions
 
-- None. Ready for the next phase.
+- None.

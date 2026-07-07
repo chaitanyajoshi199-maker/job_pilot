@@ -47,3 +47,25 @@ After building any component — update this file with the component name, file 
 ### Bottom CTA Section
 - **File:** `components/homepage/BottomCTA.tsx`
 - **Classes:** `relative w-full overflow-hidden bg-background py-32 flex flex-col items-center text-center px-4 border-t border-border`
+
+### Login Page
+
+File: `app/(auth)/login/page.tsx`
+Last updated: 2026-07-06
+
+| Property         | Class                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Background       | `bg-background` (page), `bg-surface` (card)                                                      |
+| Border           | `border border-border`                                                                           |
+| Border radius    | `rounded-2xl`                                                                                    |
+| Text — primary   | `text-text-primary`                                                                              |
+| Text — secondary | `text-text-secondary`                                                                            |
+| Spacing          | `p-8` (card padding), `gap-6` (vertical gap), `gap-3` (buttons gap)                              |
+| Hover state      | `hover:bg-surface-secondary` (Google button), `hover:bg-text-primary/95` (GitHub button)         |
+| Shadow           | `shadow-md` (card), `shadow-sm` (logo)                                                           |
+| Accent usage     | `bg-gradient-to-tr from-accent to-accent-dark` (logo)                                            |
+
+**Pattern notes:**
+The login page layout centers a high-fidelity glassmorphic/sleek card (`max-w-[400px] w-full`) in the viewport. It strictly uses system theme tokens (such as `border-border`, `bg-surface`, and text color variants) and applies custom inline SVGs for Google & GitHub logos.
+
+

@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import posthog from "posthog-js";
 
 export function Hero() {
   return (
@@ -30,7 +33,17 @@ export function Hero() {
 
         <div className="flex items-center gap-4 mt-2">
           <Link href="/login">
-            <Button variant="dark" size="lg" className="px-6">
+            <Button
+              variant="dark"
+              size="lg"
+              className="px-6"
+              onClick={() =>
+                posthog.capture("homepage_cta_clicked", {
+                  cta: "get_started",
+                  position: "hero",
+                })
+              }
+            >
               Get Started
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2">
                 <path d="M5 12h14"></path>
@@ -39,7 +52,17 @@ export function Hero() {
             </Button>
           </Link>
           <Link href="/find-jobs">
-            <Button variant="secondary" size="lg" className="px-6">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="px-6"
+              onClick={() =>
+                posthog.capture("homepage_cta_clicked", {
+                  cta: "find_first_match",
+                  position: "hero",
+                })
+              }
+            >
               Find Your First Match
             </Button>
           </Link>

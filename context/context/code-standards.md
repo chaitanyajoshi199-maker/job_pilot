@@ -228,8 +228,9 @@ All PostHog events must use these exact event names. Never invent new event name
 | `job_found`          | Each job discovered and saved              | userId, source, matchScore |
 | `profile_completed`  | User saves complete profile for first time | userId                     |
 | `company_researched` | Company research dossier generated         | userId, jobId, company     |
+| `homepage_cta_clicked`| Homepage CTA button clicked                | cta, position              |
 
-These four events are the only events in this project. Do not add more without updating this list first.
+These five events are the only events in this project. Do not add more without updating this list first.
 
 `job_found` powers the Jobs Found Over Time and Match Score Distribution dashboard charts.
 `company_researched` powers the Company Research Activity dashboard chart.

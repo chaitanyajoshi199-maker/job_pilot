@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import posthog from "posthog-js";
 
 export function BottomCTA() {
   return (
@@ -28,7 +31,17 @@ export function BottomCTA() {
 
         <div className="flex items-center gap-4 mt-4">
           <Link href="/login">
-            <Button variant="dark" size="lg" className="px-6">
+            <Button
+              variant="dark"
+              size="lg"
+              className="px-6"
+              onClick={() =>
+                posthog.capture("homepage_cta_clicked", {
+                  cta: "get_started",
+                  position: "bottom_cta",
+                })
+              }
+            >
               Get Started
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2">
                 <path d="M5 12h14"></path>
@@ -37,7 +50,17 @@ export function BottomCTA() {
             </Button>
           </Link>
           <Link href="/find-jobs">
-            <Button variant="secondary" size="lg" className="px-6">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="px-6"
+              onClick={() =>
+                posthog.capture("homepage_cta_clicked", {
+                  cta: "find_first_match",
+                  position: "bottom_cta",
+                })
+              }
+            >
               Find Your First Match
             </Button>
           </Link>

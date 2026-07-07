@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import posthog from "posthog-js";
 
 export function Navbar() {
   return (
@@ -25,7 +28,17 @@ export function Navbar() {
 
       {/* CTA */}
       <Link href="/login">
-        <Button variant="dark">Start for free</Button>
+        <Button
+          variant="dark"
+          onClick={() =>
+            posthog.capture("homepage_cta_clicked", {
+              cta: "start_for_free",
+              position: "navbar",
+            })
+          }
+        >
+          Start for free
+        </Button>
       </Link>
     </header>
   );
