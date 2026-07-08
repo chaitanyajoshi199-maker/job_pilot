@@ -68,4 +68,66 @@ Last updated: 2026-07-06
 **Pattern notes:**
 The login page layout centers a high-fidelity glassmorphic/sleek card (`max-w-[400px] w-full`) in the viewport. It strictly uses system theme tokens (such as `border-border`, `bg-surface`, and text color variants) and applies custom inline SVGs for Google & GitHub logos.
 
+### CompletionIndicator
+
+File: `components/profile/CompletionIndicator.tsx`
+Last updated: 2026-07-08
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (card), `bg-error/10` (warning icon & tags) |
+| Border           | `border border-border` |
+| Border radius    | `rounded-2xl` (card), `rounded-full` (icon container), `rounded-sm` (tags) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-text-secondary` |
+| Spacing          | `p-6` (padding), `gap-4` (flex gap), `gap-2` (tags list gap) |
+| Hover state      | none |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `stroke-error` (progress fill), `text-error` (warning context) |
+
+**Pattern notes:**
+Notice banner containing visual indicator elements for warning alerts, dynamic field tags list, and SVG-based circular progress ring to convey profile status.
+
+### ResumeSection
+
+File: `components/profile/ResumeSection.tsx`
+Last updated: 2026-07-08
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (card), `bg-surface-secondary` (dropzone), `bg-accent-light` (upload icon circle), `bg-success-lightest` (success alert) |
+| Border           | `border border-border` (card), `border-2 border-dashed` (dropzone) |
+| Border radius    | `rounded-2xl` (card), `rounded-xl` (dropzone), `rounded-full` (upload icon wrapper), `rounded-md` (alert message) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-text-secondary`, `text-text-muted` (subtext) |
+| Spacing          | `p-6` (card padding), `p-8` (dropzone padding), `gap-6` (card internal gap), `gap-4` (dropzone & generate row gap) |
+| Hover state      | `hover:bg-surface-tertiary/20` (dropzone hover), `hover:bg-accent/90` (generate button) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `bg-accent` / `text-accent-foreground` (generate button), `text-accent` (upload icon) |
+
+**Pattern notes:**
+File dropzone container for PDF resume uploads. Shows inline validation message states (success green / error red) and maps generating features cleanly inside a secondary flex container at the card footer.
+
+### ProfileForm
+
+File: `components/profile/ProfileForm.tsx`
+Last updated: 2026-07-08
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (card), `bg-surface-secondary` (dynamic lists & roles wrapper), `bg-accent-muted` (active tags) |
+| Border           | `border border-border` (card & inputs), `border border-border-light` (tags box wrapper) |
+| Border radius    | `rounded-2xl` (card), `rounded-xl` (role block), `rounded-md` (inputs & buttons), `rounded-full` (skills tags) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-text-secondary`, `text-text-dark` (labels) |
+| Spacing          | `p-6` (card padding), `p-4` (role block padding), `gap-8` (form sections gap), `gap-6` (section fields gap), `gap-4` (grid items gap) |
+| Hover state      | `hover:text-accent-dark` (remove skill button) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `bg-accent` (save button), `bg-accent-muted` / `text-accent` (skill tags) |
+
+**Pattern notes:**
+Large multi-section database profile editor. Leverages responsive grid layouts (`grid grid-cols-1 md:grid-cols-2 gap-4`), custom styled uppercase, bold labels (`text-xs font-semibold text-text-dark tracking-wider uppercase mb-1.5 block`), and interactive state management for array input items (skills/industries tags, work experience roles up to 3).
+
+
+
 
