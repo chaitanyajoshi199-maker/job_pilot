@@ -40,18 +40,19 @@ async function logMessage(
 }
 
 /**
- * Scores a single job listing against the candidate's profile using Gemini 2.5 Flash.
+ * Scores multiple job listings against the candidate's profile in a single Gemini 2.5 Flash batch call.
  */
-async function scoreJobWithGemini(
+async function scoreJobsBatchWithGemini(
   genAI: GoogleGenerativeAI,
-  job: AdzunaJob,
+  jobs: AdzunaJob[],
   profile: any
-): Promise<ScoredJobOutput> {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+): Promise<ScoredJobOutput[]> {
+  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
-  const systemInstruction = `You are a sharp career strategist preparing a candidate to apply for a specific role.
-You will be given the candidate's profile (skills, experience, preferences) and a job posting (title, company, location, salary, description snippet).
-You must output a single valid JSON object containing:
+  const systemInstruction = `You are a sharp career strategist preparing a candidate to apply for a list of job opportunities.
+You will be given the candidate's profile (skills, experience, preferences) and an array of job postings.
+You must output a single valid JSON object containing a "results" array. Each item in the array must correspond to the job at the matching index in the input list and contain:
+- "index": the 0-based index of the job in the input list.
 - "matchScore": an integer from 0 to 100 representing how well the candidate's skills and experience match the job requirements.
 - "matchReason": a concise, single-paragraph explanation (2-3 sentences) detailing why they are a match (or what adjacent experience they should lean on if they lack skills).
 - "matchedSkills": a string array of skills from the candidate's profile that are relevant to this job.
@@ -59,17 +60,22 @@ You must output a single valid JSON object containing:
 
 JSON Target Structure:
 {
-  "matchScore": 85,
-  "matchReason": "Candidate's strong background in React and TypeScript aligns perfectly with the Frontend Engineer role at Vercel. Their years of SaaS product experience compensates for a minor lack of Next.js knowledge.",
-  "matchedSkills": ["React", "TypeScript", "CSS", "SaaS"],
-  "missingSkills": ["Next.js"]
+  "results": [
+    {
+      "index": 0,
+      "matchScore": 85,
+      "matchReason": "Candidate's strong background in React and TypeScript aligns perfectly with the Frontend Engineer role at Vercel. Their years of SaaS product experience compensates for a minor lack of Next.js knowledge.",
+      "matchedSkills": ["React", "TypeScript", "CSS", "SaaS"],
+      "missingSkills": ["Next.js"]
+    }
+  ]
 }
 
 Important Rules:
-1. Return ONLY valid JSON.
-2. Every key and string value must be enclosed in double quotes ("). Never use single quotes (') for JSON keys or values.
-3. No comments: Do not include any JS-style comments (// or /*) inside the JSON output.
-4. Escaping: Ensure any double quotes inside string values are properly escaped as \\".`;
+1. Return ONLY valid JSON in the exact target structure.
+2. Every key and string value must be enclosed in double quotes (").
+3. No comments or trailing commas.
+4. Ensure all double quotes inside string values are properly escaped as \\".`;
 
   const prompt = `CANDIDATE PROFILE:
 - Title: ${profile.current_title || "Not specified"}
@@ -80,12 +86,15 @@ Important Rules:
 - Work Experience Summary: ${JSON.stringify(profile.work_experience || [])}
 - Preferences: seeking ${JSON.stringify(profile.job_titles_seeking || [])}, remote pref: ${profile.remote_preference || "Any"}
 
-JOB DETAIL:
-- Title: ${job.title}
-- Company: ${job.company.display_name}
-- Location: ${job.location.display_name}
+JOB POSTINGS TO EVALUATE:
+${jobs.map((job, idx) => `
+--- JOB INDEX ${idx} ---
+- Title: ${job.title || "Untitled Role"}
+- Company: ${job.company?.display_name || "Confidential"}
+- Location: ${job.location?.display_name || "Unknown Location"}
 - Salary Range: Min: ${job.salary_min || "N/A"}, Max: ${job.salary_max || "N/A"}
-- Description Snippet: ${job.description}
+- Description Snippet: ${job.description || ""}
+`).join("\n")}
 `;
 
   const response = await model.generateContent({
@@ -117,23 +126,42 @@ JOB DETAIL:
   cleanText = cleanText.trim();
 
   const parsed = JSON.parse(cleanText);
-  
-  // Ensure types are corrected if Gemini misbehaved
-  const matchScore = typeof parsed.matchScore === "number" ? parsed.matchScore : parseInt(parsed.matchScore, 10) || 50;
-  const matchReason = typeof parsed.matchReason === "string" ? parsed.matchReason : "No match reason generated.";
-  const matchedSkills = Array.isArray(parsed.matchedSkills) ? parsed.matchedSkills.map(String) : [];
-  const missingSkills = Array.isArray(parsed.missingSkills) ? parsed.missingSkills.map(String) : [];
+  if (!parsed || !Array.isArray(parsed.results)) {
+    throw new Error("Invalid batch response structure from Gemini.");
+  }
 
-  return {
-    matchScore,
-    matchReason,
-    matchedSkills,
-    missingSkills,
-  };
+  const results: ScoredJobOutput[] = new Array(jobs.length);
+  // Pre-fill with fallbacks in case index is missing or out of bounds
+  for (let i = 0; i < jobs.length; i++) {
+    results[i] = {
+      matchScore: 50,
+      matchReason: "Scoring fallback. Result missing from Gemini batch.",
+      matchedSkills: [],
+      missingSkills: [],
+    };
+  }
+
+  parsed.results.forEach((item: any) => {
+    if (typeof item.index === "number" && item.index >= 0 && item.index < jobs.length) {
+      const matchScore = typeof item.matchScore === "number" ? item.matchScore : parseInt(item.matchScore, 10) || 50;
+      const matchReason = typeof item.matchReason === "string" ? item.matchReason : "No match reason generated.";
+      const matchedSkills = Array.isArray(item.matchedSkills) ? item.matchedSkills.map(String) : [];
+      const missingSkills = Array.isArray(item.missingSkills) ? item.missingSkills.map(String) : [];
+
+      results[item.index] = {
+        matchScore,
+        matchReason,
+        matchedSkills,
+        missingSkills,
+      };
+    }
+  });
+
+  return results;
 }
 
 /**
- * Core agent function to discover jobs via Adzuna, score them with Gemini in parallel,
+ * Core agent function to discover jobs via Adzuna, score them with Gemini,
  * and persist them to the database.
  */
 export async function discoverAndScoreJobs(
@@ -212,46 +240,35 @@ export async function discoverAndScoreJobs(
     return { success: true, totalFound: 0, savedMatches: 0 };
   }
 
-  // 3. Score discovered jobs in parallel using Promise.all
+  // 3. Score discovered jobs in a single Gemini batch call (resolves 15 RPM rate limiting)
   await logMessage(
     insforge,
     runId,
     userId,
-    `Scoring ${adzunaJobs.length} jobs in parallel using Gemini 2.5 Flash...`,
+    `Scoring ${adzunaJobs.length} jobs in a single batch using Gemini 2.5 Flash...`,
     "info"
   );
 
-  const scoringPromises = adzunaJobs.map(async (job) => {
-    try {
-      const scoring = await scoreJobWithGemini(genAI, job, profile);
-      return { job, scoring, success: true, error: null };
-    } catch (err: any) {
-      const errorMsg = err.message || "Unknown Gemini error";
-      console.error(`[agent/adzuna] Failed to score job "${job.title}" by "${job.company.display_name}":`, err);
-      // Resilience fallback
-      const fallbackScoring: ScoredJobOutput = {
-        matchScore: 50,
-        matchReason: `Scoring unavailable. Gemini error: ${errorMsg}`,
-        matchedSkills: [],
-        missingSkills: [],
-      };
-      return { job, scoring: fallbackScoring, success: false, error: errorMsg };
-    }
-  });
-
-  const scoredResults = await Promise.all(scoringPromises);
-
-  // Log any individual scoring failures
-  for (const res of scoredResults) {
-    if (!res.success) {
-      await logMessage(
-        insforge,
-        runId,
-        userId,
-        `Warning: Gemini failed to score job "${res.job.title}" at "${res.job.company.display_name}". Error: ${res.error}. Used fallback score of 50.`,
-        "warning"
-      );
-    }
+  let scoredOutputs: ScoredJobOutput[] = [];
+  try {
+    scoredOutputs = await scoreJobsBatchWithGemini(genAI, adzunaJobs, profile);
+  } catch (err: any) {
+    const errorMsg = err.message || "Unknown Gemini batch error";
+    console.error("[agent/adzuna] Failed to run batch scoring:", err);
+    await logMessage(
+      insforge,
+      runId,
+      userId,
+      `Warning: Gemini batch scoring failed: ${errorMsg}. Falling back to default scores.`,
+      "warning"
+    );
+    // Fill all with fallback scores
+    scoredOutputs = adzunaJobs.map(() => ({
+      matchScore: 50,
+      matchReason: `Scoring unavailable. Gemini batch error: ${errorMsg}`,
+      matchedSkills: [],
+      missingSkills: [],
+    }));
   }
 
   // 4. Map and save complete records to jobs table
@@ -264,9 +281,13 @@ export async function discoverAndScoreJobs(
   );
 
   let savedMatchesCount = 0;
-  const dbRecords = scoredResults.map((res) => {
-    const job = res.job;
-    const scoring = res.scoring;
+  const dbRecords = adzunaJobs.map((job, idx) => {
+    const scoring = scoredOutputs[idx] || {
+      matchScore: 50,
+      matchReason: "Scoring unavailable. Mapped index mismatch.",
+      matchedSkills: [],
+      missingSkills: [],
+    };
 
     if (scoring.matchScore >= 70) {
       savedMatchesCount++;
@@ -284,11 +305,11 @@ export async function discoverAndScoreJobs(
       run_id: runId,
       user_id: userId,
       source: "search",
-      source_url: job.redirect_url,
-      external_apply_url: job.redirect_url,
-      title: job.title,
-      company: job.company.display_name,
-      location: job.location.display_name,
+      source_url: job.redirect_url || "",
+      external_apply_url: job.redirect_url || "",
+      title: job.title || "Untitled Role",
+      company: job.company?.display_name || "Confidential",
+      location: job.location?.display_name || "Unknown Location",
       salary: salaryDisplay,
       job_type: job.contract_type || "fulltime",
       about_role: job.description || "",

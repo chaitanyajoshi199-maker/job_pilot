@@ -19,8 +19,8 @@ export async function generatePolishedResumeData(profile: any): Promise<Polished
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-2.5-flash as verified to be available and functional with the provided API key
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+  // Using gemini-flash-latest to utilize full 1,500 RPD free tier quota
+  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
   const systemInstruction = `You are a professional resume writer. Your job is to take raw, rough candidate profile details and polish them into a high-quality professional summary and experience descriptions.
 Your output must be a single valid JSON object that strictly adheres to the structure and schema below.

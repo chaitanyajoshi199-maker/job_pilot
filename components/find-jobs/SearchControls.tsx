@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Search, MapPin, CheckCircle2 } from "lucide-react";
+import { Search, MapPin } from "lucide-react";
 
 type SearchControlsProps = {
   onSearch: (title: string, location: string) => void;
@@ -12,10 +12,15 @@ type SearchControlsProps = {
 export function SearchControls({ onSearch, isLoading }: SearchControlsProps) {
   const [jobTitle, setJobTitle] = useState("");
   const [location, setLocation] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (jobTitle.trim() === "" || isLoading) return;
+    if (jobTitle.trim() === "" || isLoading || !mounted) return;
     onSearch(jobTitle, location);
   };
 
@@ -64,7 +69,7 @@ export function SearchControls({ onSearch, isLoading }: SearchControlsProps) {
         {/* Search Button */}
         <Button 
           type="submit" 
-          disabled={isLoading || jobTitle.trim() === ""}
+          disabled={!mounted || isLoading || jobTitle.trim() === ""}
           className="h-[38px] px-6 flex items-center gap-2 bg-accent text-accent-foreground hover:bg-accent-dark transition-all disabled:opacity-50"
         >
           {isLoading ? (

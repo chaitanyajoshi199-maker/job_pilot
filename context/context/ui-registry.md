@@ -131,42 +131,42 @@ Large multi-section database profile editor. Leverages responsive grid layouts (
 ### FindJobsClient
 
 File: `components/find-jobs/FindJobsClient.tsx`
-Last updated: 2026-07-10
+Last updated: 2026-07-11
 
-| Property         | Class           |
-| ---------------- | --------------- |
-| Background       | `bg-background` (page container), `bg-surface` (nested sections) |
-| Border           | `border border-border` (cards) |
-| Border radius    | `rounded-2xl` (card containers) |
-| Text — primary   | `text-text-primary` |
-| Text — secondary | `text-text-secondary` |
-| Spacing          | `p-6` (card padding), `gap-6` (vertical gap between search controls and results card) |
-| Hover state      | none |
-| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]` |
-| Accent usage     | none |
+| Property         | Class                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Background       | `bg-background` (page container), `bg-surface` (nested sections), `bg-success-lightest` (success banner), `bg-error-lightest` (error banner) |
+| Border           | `border border-border` (cards), `border border-success-light` (success banner), `border border-error-light` (error banner) |
+| Border radius    | `rounded-2xl` (card containers), `rounded-md` (banners)                                            |
+| Text — primary   | `text-text-primary`                                                                              |
+| Text — secondary | `text-text-secondary`, `text-success-foreground` (success banner text), `text-error-foreground` (error banner text) |
+| Spacing          | `p-6` (card padding), `gap-6` (vertical gap), `px-4 py-3` (banner internal padding)              |
+| Hover state      | none                                                                                             |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]`                         |
+| Accent usage     | `text-success-alt` (success banner icon), `text-error` (error banner icon), `text-accent` (loading spinner) |
 
 **Pattern notes:**
-Main client controller for page filters and pagination. Binds SearchControls, JobFilters, JobsTable, and JobsPagination components together.
+Main client controller for page filters and pagination. Binds SearchControls, JobFilters, JobsTable, and JobsPagination components together. Fetches live jobs from InsForge DB on mount, handles search API loading/searching triggers, fires PostHog events, and handles inline error/success messages.
 
 ### SearchControls
 
 File: `components/find-jobs/SearchControls.tsx`
-Last updated: 2026-07-10
+Last updated: 2026-07-11
 
-| Property         | Class           |
-| ---------------- | --------------- |
-| Background       | `bg-surface` (card), `bg-success-lightest` (success banner) |
-| Border           | `border border-border` (card & inputs), `border border-success-light` (success banner) |
-| Border radius    | `rounded-2xl` (card), `rounded-md` (inputs, buttons, banner) |
-| Text — primary   | `text-text-primary` |
-| Text — secondary | `text-[#4A5565]` (labels), `text-success-foreground` (banner text) |
-| Spacing          | `p-6` (padding), `gap-4` (flex internal gaps), `px-4 py-3` (banner internal padding) |
-| Hover state      | `hover:bg-accent-dark` (button hover) |
-| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]` |
-| Accent usage     | `bg-accent` (Find Jobs button), `text-success-alt` (success banner icon) |
+| Property         | Class                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Background       | `bg-surface` (card)                                                                              |
+| Border           | `border border-border` (card & inputs)                                                           |
+| Border radius    | `rounded-2xl` (card), `rounded-md` (inputs, buttons)                                             |
+| Text — primary   | `text-text-primary`                                                                              |
+| Text — secondary | `text-text-dark` (labels), `text-text-muted` (icons)                                             |
+| Spacing          | `p-6` (padding), `gap-4` (flex internal gaps)                                                    |
+| Hover state      | `hover:bg-accent-dark` (button hover)                                                            |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]`                         |
+| Accent usage     | `bg-accent` (Find Jobs button), `text-accent-foreground` (button text)                           |
 
 **Pattern notes:**
-Horizontal grid-based search input panel. Displays an inline success banner reflecting found and matched counts.
+Horizontal grid-based search input panel. Disables inputs and the search button during search loading states (`disabled:opacity-50`) and renders an inline spin loader inside the CTA.
 
 ### JobsTable
 

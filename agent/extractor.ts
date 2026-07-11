@@ -8,8 +8,8 @@ export async function extractProfileFromResumeText(text: string): Promise<Extrac
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-2.5-flash as verified to be available and functional with the provided API key
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+  // Using gemini-flash-latest to utilize full 1,500 RPD free tier quota
+  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
   const systemInstruction = `You are an expert resume parsing AI. Analyze the raw text of the resume and extract structured profile data.
 Your output must be a single valid JSON object that strictly adheres to the structure and schema below.
