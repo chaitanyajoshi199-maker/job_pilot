@@ -91,22 +91,22 @@ Notice banner containing visual indicator elements for warning alerts, dynamic f
 ### ResumeSection
 
 File: `components/profile/ResumeSection.tsx`
-Last updated: 2026-07-08
+Last updated: 2026-07-10
 
 | Property         | Class           |
 | ---------------- | --------------- |
-| Background       | `bg-surface` (card), `bg-surface-secondary` (dropzone), `bg-accent-light` (upload icon circle), `bg-success-lightest` (success alert) |
-| Border           | `border border-border` (card), `border-2 border-dashed` (dropzone) |
-| Border radius    | `rounded-2xl` (card), `rounded-xl` (dropzone), `rounded-full` (upload icon wrapper), `rounded-md` (alert message) |
-| Text — primary   | `text-text-primary` |
+| Background       | `bg-surface` (card), `bg-surface-secondary` (dropzone), `bg-accent-light` (upload icon circle), `bg-success-lightest` (success alert), `bg-accent-muted` (active resume wrapper), `bg-accent` (download button) |
+| Border           | `border border-border` (card), `border-2 border-dashed` (dropzone), `border-accent/15` (active resume banner) |
+| Border radius    | `rounded-2xl` (card), `rounded-xl` (dropzone), `rounded-full` (upload icon wrapper), `rounded-md` (alert message / button) |
+| Text — primary   | `text-text-primary`, `text-white` (download button text) |
 | Text — secondary | `text-text-secondary`, `text-text-muted` (subtext) |
-| Spacing          | `p-6` (card padding), `p-8` (dropzone padding), `gap-6` (card internal gap), `gap-4` (dropzone & generate row gap) |
-| Hover state      | `hover:bg-surface-tertiary/20` (dropzone hover), `hover:bg-accent/90` (generate button) |
+| Spacing          | `p-6` (card padding), `p-8` (dropzone padding), `gap-6` (card internal gap), `gap-4` (dropzone & generate row gap), `gap-2` (buttons flex container gap) |
+| Hover state      | `hover:bg-surface-tertiary/20` (dropzone hover), `hover:bg-accent/90` (generate button), `hover:bg-accent-dark` (download button hover), `hover:bg-accent-muted` (extract button hover) |
 | Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
-| Accent usage     | `bg-accent` / `text-accent-foreground` (generate button), `text-accent` (upload icon) |
+| Accent usage     | `bg-accent` / `text-accent-foreground` (generate button), `text-accent` (upload icon / extract button text), `bg-accent` (download button) |
 
 **Pattern notes:**
-File dropzone container for PDF resume uploads. Shows inline validation message states (success green / error red) and maps generating features cleanly inside a secondary flex container at the card footer.
+File dropzone container for PDF resume uploads. Shows inline validation message states (success green / error red). Displays the active resume banner containing the PDF viewer link, a secondary-variant "Extract from Resume" action button, and a primary-accent "Download PDF" button side by side. Maps generating features cleanly inside a secondary flex container at the card footer.
 
 ### ProfileForm
 
@@ -127,6 +127,67 @@ Last updated: 2026-07-08
 
 **Pattern notes:**
 Large multi-section database profile editor. Leverages responsive grid layouts (`grid grid-cols-1 md:grid-cols-2 gap-4`), custom styled uppercase, bold labels (`text-xs font-semibold text-text-dark tracking-wider uppercase mb-1.5 block`), and interactive state management for array input items (skills/industries tags, work experience roles up to 3).
+
+### FindJobsClient
+
+File: `components/find-jobs/FindJobsClient.tsx`
+Last updated: 2026-07-10
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-background` (page container), `bg-surface` (nested sections) |
+| Border           | `border border-border` (cards) |
+| Border radius    | `rounded-2xl` (card containers) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-text-secondary` |
+| Spacing          | `p-6` (card padding), `gap-6` (vertical gap between search controls and results card) |
+| Hover state      | none |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]` |
+| Accent usage     | none |
+
+**Pattern notes:**
+Main client controller for page filters and pagination. Binds SearchControls, JobFilters, JobsTable, and JobsPagination components together.
+
+### SearchControls
+
+File: `components/find-jobs/SearchControls.tsx`
+Last updated: 2026-07-10
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (card), `bg-success-lightest` (success banner) |
+| Border           | `border border-border` (card & inputs), `border border-success-light` (success banner) |
+| Border radius    | `rounded-2xl` (card), `rounded-md` (inputs, buttons, banner) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-[#4A5565]` (labels), `text-success-foreground` (banner text) |
+| Spacing          | `p-6` (padding), `gap-4` (flex internal gaps), `px-4 py-3` (banner internal padding) |
+| Hover state      | `hover:bg-accent-dark` (button hover) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)]` |
+| Accent usage     | `bg-accent` (Find Jobs button), `text-success-alt` (success banner icon) |
+
+**Pattern notes:**
+Horizontal grid-based search input panel. Displays an inline success banner reflecting found and matched counts.
+
+### JobsTable
+
+File: `components/find-jobs/JobsTable.tsx`
+Last updated: 2026-07-10
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (table wrapper), `bg-surface-tertiary` (company logo box), `bg-border` (progress bar track), `bg-success` / `bg-info-medium` / `bg-warning` (progress bar fill) |
+| Border           | `border border-border` (logo box and rows), `border-b border-border` (table headers row) |
+| Border radius    | `rounded-xl` (table wrapper), `rounded-lg` (logo box), `rounded-full` (progress bar) |
+| Text — primary   | `text-text-primary` |
+| Text — secondary | `text-text-secondary` |
+| Spacing          | `py-4 px-6` (cell padding), `gap-3` (company and progress items spacing) |
+| Hover state      | `hover:bg-surface-secondary` (row hover), `group-hover:text-accent` (company text link hover) |
+| Shadow           | `shadow-[0px_1px_2px_rgba(0,0,0,0.02)]` (company logo box) |
+| Accent usage     | `group-hover:text-accent` (company name text hover) |
+
+**Pattern notes:**
+Clean structured tabular view for job results. Implements custom color-coded progress bars to map GPT match scores (green for high, blue for medium, orange for warnings). Row clicks trigger router-based page transitions.
+
 
 
 

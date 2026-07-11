@@ -1,32 +1,33 @@
-# Memory — Phase 2: 05 Profile Page — Full UI
+# Memory — Phase 3: 09 Find Jobs Page — Full UI
 
-Last updated: 2026-07-08 15:02
+Last updated: 2026-07-10 11:51 PM
 
 ## What was built
 
-- **Profile Page Route**: Created [page.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/app/profile/page.tsx) with server-side authentication route guarding using the InsForge server client.
-- **Profile Completion Indicator**: Created [CompletionIndicator.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/profile/CompletionIndicator.tsx) featuring a notice card, dynamic missing fields listing, and an SVG progress circle ring demonstrating `70%` completion.
-- **Resume Upload Card**: Created [ResumeSection.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/profile/ResumeSection.tsx) supporting drag-and-drop uploads, validation (PDF, <5MB limit), and a placeholder for resume generation.
-- **Multi-Section Profile Form**: Created [ProfileForm.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/profile/ProfileForm.tsx) structured with Personal Info (disabled Email), Professional Info (dynamic skills/industries tag pills), Work Experience list (up to 3 dynamic roles), Education, Job Preferences, and a "Save Profile" CTA.
-- **Dashboard Navigation Fix**: Integrated `Navbar` and `Footer` in [page.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/app/dashboard/page.tsx) to resolve missing navigation between logged-in routes.
+- **Navbar Layout Refactoring**: Upgraded [Navbar.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/layout/Navbar.tsx) with Lucide icons (LayoutDashboard, Search, User), active route highlight logic based on `usePathname()`, custom inline SVG JobPilot logo (rounded icon with stylized paper plane), and path-responsive CTA button visibility.
+- **Find Jobs Page Route**: Created [page.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/app/find-jobs/page.tsx) Server Component that verifies active user session via InsForge client, configures SEO tags, and serves the client controller.
+- **Find Jobs Client Controller**: Created [FindJobsClient.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/find-jobs/FindJobsClient.tsx) orchestrator containing the state logic for search keywords, filtering, sorting, pagination, and a dataset of 48 high-fidelity mock job postings.
+- **Job Search Panel**: Created [SearchControls.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/find-jobs/SearchControls.tsx) containing blank inputs for job title and location with placeholders ("Frontend Engineer" and "Remote, Mumbai"), and a search success check banner.
+- **Filtered Table & Sorting**: Created [JobFilters.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/find-jobs/JobFilters.tsx) and [JobsTable.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/find-jobs/JobsTable.tsx) with rounded office icons, score percentages, and custom color progress indicators mapped to GPT scores (>=90% green, 80-89% blue, <80% orange/warning).
+- **Pagination & Credits**: Created [JobsPagination.tsx](file:///c:/Users/chait/OneDrive/Desktop/job_pilot/components/find-jobs/JobsPagination.tsx) with count range updates and page buttons, and a small credit line acknowledging Adzuna search.
 
 ## Decisions made
 
-- **Component-Level Modularization**: Separated the layout into three core components under `components/profile/` to keep the codebase testable and clean.
-- **Tailwind v4 Variables Usage**: Avoided hardcoded classes, styling purely with design tokens (e.g., `bg-accent`, `text-text-primary`, `border-border`) mapped from `app/globals.css`.
+- **Clean Input Defaults**: Enforced blank initial values (`""`) for job searches to avoid blocking user entry, utilizing only placeholder prompts to guide them.
+- **Component Boundaries**: Segregated page routing (Server Component) from visual rendering states (Client Components) to satisfy React 19 / App Router standards.
 
 ## Problems solved
 
-- **Missing Navigation Headers**: Resolved the lack of a navigation navbar on the dashboard route so users can correctly find and click to go to the profile page after logging in.
+- **Typescript Compilation Integrity**: Fixed type alignments across paginated mock records and page components, ensuring full `npx tsc --noEmit` validation compile pass.
 
 ## Current state
 
-- Phase 2: 05 Profile Page — Full UI is 100% complete and fully verified. The application builds cleanly and successfully via `npm run build`.
+- Feature 09 (Find Jobs Page - Full UI) is fully completed and visually verified. Filtering, sorting, searching, and pagination page controls are fully interactive and compile cleanly.
 
 ## Next session starts with
 
-- Start **Phase 2: 06 Profile Save Logic**.
-- Wire the profile form elements to InsForge DB using a Server Action in `actions/profile.ts`.
+- Start **Phase 3: 10 Adzuna Job Discovery**.
+- Implement the API POST handler `/api/agent/find` to call Adzuna API, retrieve job listings, score them using GPT-4o, and write records to the InsForge database.
 
 ## Open questions
 

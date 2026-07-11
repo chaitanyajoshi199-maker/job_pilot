@@ -88,18 +88,18 @@ export default async function ProfilePage() {
   // Fetch or create profile row
   let profile = null;
   const { data, error } = await insforge
-    .from("profiles")
+    .database.from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
 
   if (!data) {
     const { data: newProfile, error: insertError } = await insforge
-      .from("profiles")
+      .database.from("profiles")
       .insert({
         id: user.id,
         email: user.email!,
-        full_name: user.user_metadata?.full_name || "",
+        full_name: user.profile?.name || "",
         is_complete: false,
       })
       .select()
@@ -108,6 +108,9 @@ export default async function ProfilePage() {
   } else {
     profile = data;
   }
+
+  // Use the local secure download endpoint if a resume reference exists in DB
+  const resumeUrl = profile?.resume_pdf_url ? "/api/resume/download" : undefined;
 
   const { completionPercentage, missingFields } = getCompletionDetails(profile);
 
@@ -120,7 +123,7 @@ export default async function ProfilePage() {
           missingFields={missingFields}
         />
         <ResumeSection
-          initialResumeUrl={profile?.resume_pdf_url}
+          initialResumeUrl={resumeUrl}
           userId={user.id}
         />
         <ProfileForm

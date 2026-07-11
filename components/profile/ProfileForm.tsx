@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, FormEvent, ChangeEvent } from "react";
-import { Plus, X, Briefcase, PlusCircle, Trash2 } from "lucide-react";
+import { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import { Plus, X, Briefcase, PlusCircle, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { saveProfile } from "@/actions/profile";
 
 interface WorkRole {
   id: string;
@@ -15,91 +16,147 @@ interface WorkRole {
 }
 
 interface ProfileFormProps {
+  profile?: any;
   initialEmail?: string;
-  onSave?: (data: any) => void;
 }
 
 export function ProfileForm({
+  profile,
   initialEmail = "faizan@jsmastery.pro",
-  onSave,
 }: ProfileFormProps) {
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   // Personal Info State
-  const [fullName, setFullName] = useState("Faizan Ali");
-  const [phone, setPhone] = useState("+1 (555) 000-0000");
-  const [location, setLocation] = useState("");
-  const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/in/faizan");
-  const [portfolioUrl, setPortfolioUrl] = useState("https://github.com/jsmastery");
-  const [workAuthorization, setWorkAuthorization] = useState("Citizen");
+  const [fullName, setFullName] = useState(profile?.full_name || "");
+  const [phone, setPhone] = useState(profile?.phone || "");
+  const [location, setLocation] = useState(profile?.location || "");
+  const [linkedinUrl, setLinkedinUrl] = useState(profile?.linkedin_url || "");
+  const [portfolioUrl, setPortfolioUrl] = useState(profile?.portfolio_url || "");
+  const [workAuthorization, setWorkAuthorization] = useState(profile?.work_authorization || "Citizen");
 
   // Professional Info State
-  const [jobTitle, setJobTitle] = useState("Frontend Engineer");
-  const [experienceLevel, setExperienceLevel] = useState("Junior");
-  const [yearsExperience, setYearsExperience] = useState("4");
+  const [jobTitle, setJobTitle] = useState(profile?.current_title || "");
+  const [experienceLevel, setExperienceLevel] = useState(profile?.experience_level || "Junior");
+  const [yearsExperience, setYearsExperience] = useState(
+    profile?.years_experience !== null && profile?.years_experience !== undefined
+      ? String(profile.years_experience)
+      : ""
+  );
   
   // Skills tags
-  const [skills, setSkills] = useState<string[]>([
-    "React",
-    "TypeScript",
-    "Next.js",
-    "Tailwind CSS",
-  ]);
+  const [skills, setSkills] = useState<string[]>(profile?.skills || []);
   const [skillInput, setSkillInput] = useState("");
 
   // Industries tags
-  const [industries, setIndustries] = useState<string[]>([]);
+  const [industries, setIndustries] = useState<string[]>(profile?.industries || []);
   const [industryInput, setIndustryInput] = useState("");
 
   // Work Experience State
-  const [roles, setRoles] = useState<WorkRole[]>([
-    {
-      id: "1",
-      company: "Vercel",
-      title: "Frontend Engineer",
-      startDate: "January 2022",
-      endDate: "",
-      currentlyWorking: true,
-      responsibilities: "Built Next.js features and optimized web vitals. Led a team of 3 developers.",
-    },
-  ]);
+  const [roles, setRoles] = useState<WorkRole[]>(
+    profile?.work_experience && Array.isArray(profile.work_experience)
+      ? profile.work_experience.map((role: any) => ({ ...role, id: role.id || Math.random().toString() }))
+      : []
+  );
 
   // Education State
   const [education, setEducation] = useState({
-    degree: "High School",
-    field: "Computer Science",
-    institution: "",
-    graduationYear: "",
+    degree: profile?.education?.degree || "High School",
+    field: profile?.education?.field || "",
+    institution: profile?.education?.institution || "",
+    graduationYear: profile?.education?.graduationYear || "",
   });
 
   // Job Preferences State
   const [preferences, setPreferences] = useState({
-    titlesSeeking: "Frontend Engineer, React Developer",
-    remotePreference: "Any",
-    salaryExpectation: "",
-    preferredLocations: "",
+    titlesSeeking: profile?.job_titles_seeking && profile.job_titles_seeking.length > 0
+      ? profile.job_titles_seeking.join(", ")
+      : "",
+    remotePreference: profile?.remote_preference || "Any",
+    salaryExpectation: profile?.salary_expectation || "",
+    preferredLocations: profile?.preferred_locations && profile.preferred_locations.length > 0
+      ? profile.preferred_locations.join(", ")
+      : "",
   });
 
-  // Form Submission
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (onSave) {
-      onSave({
-        fullName,
-        phone,
-        location,
-        linkedinUrl,
-        portfolioUrl,
-        workAuthorization,
-        jobTitle,
-        experienceLevel,
-        yearsExperience,
-        skills,
-        industries,
-        roles,
-        education,
-        preferences,
+  useEffect(() => {
+    const handleExtraction = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const data = customEvent.detail;
+      if (!data) return;
+
+      if (data.fullName !== undefined) setFullName(data.fullName);
+      if (data.phone !== undefined) setPhone(data.phone);
+      if (data.location !== undefined) setLocation(data.location);
+      if (data.linkedinUrl !== undefined) setLinkedinUrl(data.linkedinUrl);
+      if (data.portfolioUrl !== undefined) setPortfolioUrl(data.portfolioUrl);
+      if (data.workAuthorization !== undefined) setWorkAuthorization(data.workAuthorization);
+      
+      if (data.jobTitle !== undefined) setJobTitle(data.jobTitle);
+      if (data.experienceLevel !== undefined) setExperienceLevel(data.experienceLevel);
+      if (data.yearsExperience !== undefined) setYearsExperience(String(data.yearsExperience));
+      
+      if (Array.isArray(data.skills)) setSkills(data.skills);
+      if (Array.isArray(data.industries)) setIndustries(data.industries);
+      if (Array.isArray(data.roles)) setRoles(data.roles);
+      
+      if (data.education) {
+        setEducation({
+          degree: data.education.degree || "High School",
+          field: data.education.field || "",
+          institution: data.education.institution || "",
+          graduationYear: data.education.graduationYear || "",
+        });
+      }
+      
+      if (data.preferences) {
+        setPreferences({
+          titlesSeeking: data.preferences.titlesSeeking || "",
+          remotePreference: data.preferences.remotePreference || "Any",
+          salaryExpectation: data.preferences.salaryExpectation || "",
+          preferredLocations: data.preferences.preferredLocations || "",
+        });
+      }
+
+      setSaveStatus({
+        type: "success",
+        message: "Profile details extracted! Please review all fields, make edits if needed, and click 'Save Profile'.",
       });
+      setTimeout(() => setSaveStatus(null), 8000);
+    };
+
+    window.addEventListener("profile-extracted", handleExtraction);
+    return () => window.removeEventListener("profile-extracted", handleExtraction);
+  }, []);
+
+  // Form Submission
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setSaveStatus(null);
+
+    const result = await saveProfile({
+      fullName,
+      phone,
+      location,
+      linkedinUrl,
+      portfolioUrl,
+      workAuthorization,
+      jobTitle,
+      experienceLevel,
+      yearsExperience,
+      skills,
+      industries,
+      roles,
+      education,
+      preferences,
+    });
+
+    setIsSaving(false);
+    if (result.success) {
+      setSaveStatus({ type: "success", message: "Profile saved successfully!" });
+      setTimeout(() => setSaveStatus(null), 3000);
     } else {
-      alert("Profile data saved successfully (Mock Mode)!");
+      setSaveStatus({ type: "error", message: result.error || "Failed to save profile." });
     }
   };
 
@@ -218,7 +275,7 @@ export function ProfileForm({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className={inputClass}
-              placeholder="City, Country"
+              placeholder="+91 12345 67890"
             />
           </div>
           <div>
@@ -417,21 +474,25 @@ export function ProfileForm({
           </button>
         </div>
 
+        {roles.length === 0 && (
+          <p className="text-sm font-medium text-text-muted italic py-4 text-center bg-surface-secondary border border-dashed border-border rounded-xl">
+            No work experience added yet. Click &quot;Add role&quot; above to add one.
+          </p>
+        )}
+
         {roles.map((role, index) => (
           <div
             key={role.id}
             className="border border-border rounded-xl p-4 bg-surface-secondary flex flex-col gap-4 relative group"
           >
-            {roles.length > 1 && (
-              <button
-                type="button"
-                onClick={() => handleRemoveRole(role.id)}
-                className="absolute top-4 right-4 text-text-muted hover:text-error transition-colors"
-                title="Remove Role"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => handleRemoveRole(role.id)}
+              className="absolute top-4 right-4 text-text-muted hover:text-error transition-colors"
+              title="Remove Role"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -620,16 +681,41 @@ export function ProfileForm({
               value={preferences.preferredLocations}
               onChange={(e) => setPreferences({ ...preferences, preferredLocations: e.target.value })}
               className={inputClass}
-              placeholder="E.g. New York, London"
+              placeholder="E.g. Mumbai, Bangluru"
             />
           </div>
         </div>
       </div>
 
+      {/* Save Status Alert */}
+      {saveStatus && (
+        <div
+          className={`p-3 rounded-md text-sm font-medium text-center ${
+            saveStatus.type === "success"
+              ? "bg-success-lightest border border-success-light text-success-dark"
+              : "bg-error/10 border border-error/20 text-error"
+          }`}
+        >
+          {saveStatus.message}
+        </div>
+      )}
+
       {/* Save Button */}
       <div className="mt-4">
-        <Button variant="default" type="submit" className="w-full h-11 text-base font-semibold">
-          Save Profile
+        <Button
+          variant="default"
+          type="submit"
+          disabled={isSaving}
+          className="w-full h-11 text-base font-semibold"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Saving Profile...
+            </>
+          ) : (
+            "Save Profile"
+          )}
         </Button>
       </div>
     </form>

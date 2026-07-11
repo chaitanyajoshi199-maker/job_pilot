@@ -101,7 +101,7 @@ export async function saveProfile(profileData: any) {
     };
 
     const { error } = await insforge
-      .from("profiles")
+      .database.from("profiles")
       .update(dbPayload)
       .eq("id", user.id);
 
@@ -128,7 +128,7 @@ export async function updateResumeUrl(resumePdfUrl: string) {
     }
 
     const { error } = await insforge
-      .from("profiles")
+      .database.from("profiles")
       .update({ resume_pdf_url: resumePdfUrl })
       .eq("id", user.id);
 

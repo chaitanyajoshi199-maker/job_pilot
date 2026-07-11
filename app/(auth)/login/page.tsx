@@ -5,11 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getOAuthUrl } from "@/actions/auth";
 import posthog from "posthog-js";
+import { Navbar } from "@/components/layout/Navbar";
 
 function LoginForm() {
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
-  
+
   const [loadingProvider, setLoadingProvider] = React.useState<"google" | "github" | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
@@ -163,18 +164,23 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      {/* Decorative background grid elements */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,92,252,0.08),transparent_50%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(94,76,255,0.05),transparent_50%)] pointer-events-none" />
-      
-      <React.Suspense fallback={
-        <div className="relative w-full max-w-[400px] bg-surface border border-border rounded-2xl p-8 shadow-md flex flex-col items-center justify-center min-h-[300px]">
-          <div className="animate-spin h-8 w-8 text-accent rounded-full border-4 border-t-transparent border-accent/20" />
-        </div>
-      }>
-        <LoginForm />
-      </React.Suspense>
+    <div className="flex min-h-screen flex-col bg-background">
+      <Navbar />
+
+      <main className="flex-1 flex items-center justify-center px-4 relative py-12">
+        {/* Decorative background grid elements */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,92,252,0.08),transparent_50%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(94,76,255,0.05),transparent_50%)] pointer-events-none" />
+
+        <React.Suspense fallback={
+          <div className="relative w-full max-w-[400px] bg-surface border border-border rounded-2xl p-8 shadow-md flex flex-col items-center justify-center min-h-[300px]">
+            <div className="animate-spin h-8 w-8 text-accent rounded-full border-4 border-t-transparent border-accent/20" />
+          </div>
+        }>
+          <LoginForm />
+        </React.Suspense>
+      </main>
+
     </div>
   );
 }
