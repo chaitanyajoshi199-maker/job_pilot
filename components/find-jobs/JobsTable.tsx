@@ -14,9 +14,10 @@ type MockJob = {
 
 type JobsTableProps = {
   jobs: MockJob[];
+  currentPage: number;
 };
 
-export function JobsTable({ jobs }: JobsTableProps) {
+export function JobsTable({ jobs, currentPage }: JobsTableProps) {
   const router = useRouter();
 
   const getScoreColor = (score: number) => {
@@ -28,7 +29,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
 
   const handleRowClick = (jobId: string) => {
     // Navigate to job details page
-    router.push(`/find-jobs/${jobId}`);
+    router.push(`/find-jobs/${jobId}?fromPage=${currentPage}`);
   };
 
   if (jobs.length === 0) {

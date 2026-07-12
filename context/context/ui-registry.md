@@ -188,7 +188,104 @@ Last updated: 2026-07-10
 **Pattern notes:**
 Clean structured tabular view for job results. Implements custom color-coded progress bars to map GPT match scores (green for high, blue for medium, orange for warnings). Row clicks trigger router-based page transitions.
 
+### JobDetailsClient
 
+File: `components/job-details/JobDetailsClient.tsx`
+Last updated: 2026-07-11
 
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-background` (page container) |
+| Spacing          | `max-w-4xl mx-auto flex flex-col gap-6` |
 
+**Pattern notes:**
+The wrapper client controller for the Job Details page. Binds subcomponents together, formats relative dates, handles the company research API trigger state, and exposes navigation back to find-jobs.
 
+### JobInfo
+
+File: `components/job-details/JobInfo.tsx`
+Last updated: 2026-07-11
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` (header card & details cards), `bg-surface-tertiary` (logo box), `bg-success-lightest` / `bg-info-lightest` / `bg-accent-muted` (icon circles) |
+| Border           | `border border-border` (cards & logo box), `border-border-light` (info cards border) |
+| Border radius    | `rounded-2xl` (cards), `rounded-xl` (logo box), `rounded-full` (badges & icon circles) |
+| Text — primary   | `text-text-primary` (role title & metric values) |
+| Text — secondary | `text-text-secondary`, `text-text-muted` (labels) |
+| Spacing          | `p-6` (header padding), `p-4` (metric card padding), `gap-4` (header internal), `gap-3` (metric card internal) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `bg-accent-muted` / `text-accent` (Job Type icon circle), active badge borders |
+
+**Pattern notes:**
+Displays the role header card containing the logo placeholder, role title, company name, match score badge, and external button. Below, renders a responsive 4-column layout of key metric cards.
+
+### MatchScore
+
+File: `components/job-details/MatchScore.tsx`
+Last updated: 2026-07-11
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` (cards), `bg-success-lightest` (matched skills badges & reasoning icon), `bg-accent-muted` (missing skills badges) |
+| Border           | `border border-border` (cards), `border border-success-light/35` (matched tags), `border border-accent/10` (missing tags) |
+| Border radius    | `rounded-2xl` (cards), `rounded-full` (skills tags) |
+| Text — primary   | `text-text-primary` (reason paragraph) |
+| Text — secondary | `text-text-secondary`, `text-success-foreground` (matched tags), `text-accent` (missing tags) |
+| Spacing          | `p-6` (card padding), `gap-6` (card internal), `gap-2` (tags flex gap) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+
+### JobDescription
+
+File: `components/job-details/JobDescription.tsx`
+Last updated: 2026-07-12
+
+| Property         | Class           |
+| ---------------- | --------------- |
+| Background       | `bg-surface` (card), `bg-surface-tertiary` (header icon wrapper) |
+| Border           | `border border-border` (card & icon wrapper), `border-b border-border-light` (header line) |
+| Border radius    | `rounded-2xl` (card), `rounded-full` (icon wrapper) |
+| Text — primary   | `text-text-primary` (description body text) |
+| Text — secondary | `text-text-slate-medium` (section headers), `text-text-dark` (bullet lists) |
+| Spacing          | `p-6` (card padding), `gap-6` (vertical sections spacing), `gap-2` (subheadings gap), `gap-1.5` (list items gap) |
+| Hover state      | `hover:text-accent-dark`, `hover:underline` (Adzuna external link) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `text-accent` (Adzuna link text) |
+
+**Pattern notes:**
+Simple and structured card displaying the job scope description and bulleted requirements / responsibilities list blocks. Conditionally displays a `text-accent` redirect deep-link at the end of the text if it detects the string contains Adzuna preview truncation ellipses.
+
+### CompanyResearch
+
+File: `components/job-details/CompanyResearch.tsx`
+Last updated: 2026-07-11
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` (card), `bg-surface-tertiary` (empty state logo & tech badges), `bg-success-lightest` (Your Edge highlighted box) |
+| Border           | `border border-border` (card, empty box & tech badges), `border-border-light` (section lines), `border-success-light/35` (Your Edge box) |
+| Border radius    | `rounded-2xl` (card), `rounded-xl` (Your Edge box & empty state icon), `rounded-md` (tech badges) |
+| Text — primary   | `text-text-primary` (paragraphs), `text-success-foreground` (Your Edge list items) |
+| Text — secondary | `text-text-secondary`, `text-text-muted` (empty description / sources labels) |
+| Spacing          | `p-6` (card padding), `p-4` (Your Edge padding), `gap-6` (dossier grid gaps) |
+| Shadow           | `shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)]` |
+| Accent usage     | `bg-accent` (Research button), `text-accent` (sources active hover link) |
+
+**Pattern notes:**
+AI dossier briefing card. Toggles between an empty state (containing the building placeholder, explanation, and Research Company button) and a detailed double-column brief (mapping company overview, why this role exists, tech stack, culture, your edge, gaps framing strategy, interview prep, questions to ask, and external source link tags).
+
+### JobActions
+
+File: `components/job-details/JobActions.tsx`
+Last updated: 2026-07-11
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-accent` (apply button) |
+| Border radius    | `rounded-xl` (apply button) |
+| Text             | `text-accent-foreground` (button text) |
+| Spacing          | `w-full h-12 mt-4` |
+| Shadow           | `shadow-md` |
+
+**Pattern notes:**
+Primary apply action container at page footer rendering a full-width high-contrast button linking directly to external apply endpoints.

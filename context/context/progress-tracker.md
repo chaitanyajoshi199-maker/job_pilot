@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 3 - Find Jobs Page
-**Last completed:** 09 Find Jobs Page — Full UI
-**Next:** 10 Adzuna Job Discovery
+**Phase:** Phase 5 - Dashboard
+**Last completed:** 13 Company Research Agent
+**Next:** 14 Dashboard Page — Full UI
 
 ---
 
@@ -36,8 +36,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 4 — Job Details Page
 
-- [ ] 12 Job Details Page — Full UI
-- [ ] 13 Company Research Agent
+- [x] 12 Job Details Page — Full UI
+- [x] 13 Company Research Agent
 
 ### Phase 5 — Dashboard
 
@@ -50,10 +50,13 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Decisions Made During Build
 
-_Add decisions here as they are made during implementation._
+- **Feature 13 (Company Research Agent)**: Bypassed job board trackers (specifically `adzuna.`) by adding a server-side redirect follower.
+- **Hyphenated Domain Checker**: Added a domain validation helper (`checkUrlExists`) on the server to check both hyphenated and non-hyphenated formats of multi-word companies (e.g. `arabian-private-holdings.com` vs `arabianprivateholdings.com`) using HEAD requests.
+- **Client-Side Fallback Domain Guessing**: Modified client fallback to use hyphenated URLs by default for multi-word company names when cached source data is empty, reducing "Server Not Found" DNS resolution issues.
 
 ---
 
 ## Notes
 
-_Add notes here as the build progresses — workarounds, patterns, anything that differs from the context files._
+- Restyled the sources section on the Company Research card to display `"Go to company website:"` leading directly to the company's verified homepage.
+- Resolved type compilation issues with Gemini API initialization in the crawling worker module.

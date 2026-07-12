@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SearchControls } from "./SearchControls";
 import { JobFilters } from "./JobFilters";
 import { JobsTable } from "./JobsTable";
@@ -33,12 +34,41 @@ function getRelativeTimeDisplay(dateString: string): string {
 const PAGE_SIZE = 10; // Show 10 jobs per page as requested by user
 
 export function FindJobsClient({ userId }: { userId: string }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Read current page directly from the URL query parameters (Single Source of Truth)
+  const currentPage = useMemo(() => {
+    const pageVal = searchParams.get("page");
+    return pageVal ? Number(pageVal) : 1;
+  }, [searchParams]);
+
   const [jobs, setJobs] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [matchFilter, setMatchFilter] = useState("all");
   const [sortBy, setSortBy] = useState("score");
-  const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+
+  const handlePageChange = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(page));
+    router.replace(`/find-jobs?${params.toString()}`, { scroll: false });
+  };
+
+  const handleSearchQueryChange = (query: string) => {
+    setSearchQuery(query);
+    handlePageChange(1);
+  };
+
+  const handleMatchFilterChange = (filter: string) => {
+    setMatchFilter(filter);
+    handlePageChange(1);
+  };
+
+  const handleSortByChange = (sort: string) => {
+    setSortBy(sort);
+    handlePageChange(1);
+  };
   const [isSearching, setIsSearching] = useState(false);
   const [searchResult, setSearchResult] = useState<{ totalFound: number; savedMatches: number } | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -139,6 +169,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
       await fetchJobs(false);
       setMatchFilter("all");
       setSortBy("score");
+      handlePageChange(1);
     } catch (err: any) {
       console.error("Search failed:", err);
       setSearchError(err.message || "An unexpected error occurred during the search.");
@@ -147,10 +178,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
     }
   };
 
-  // Reset to first page when filtering or searching changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, matchFilter, sortBy]);
+  // Pagination resets are explicitly handled directly in user interaction event handlers.
 
   // Apply sorting and filtering logic
   const filteredAndSortedJobs = useMemo(() => {
@@ -229,11 +257,11 @@ export function FindJobsClient({ userId }: { userId: string }) {
         {/* Filtering and Sorting Row */}
         <JobFilters
           searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
+          onSearchQueryChange={handleSearchQueryChange}
           matchFilter={matchFilter}
-          onMatchFilterChange={setMatchFilter}
+          onMatchFilterChange={handleMatchFilterChange}
           sortBy={sortBy}
-          onSortByChange={setSortBy}
+          onSortByChange={handleSortByChange}
         />
 
         {/* Jobs Table */}
@@ -245,7 +273,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
               <p className="text-xs text-text-muted">Fetching matching jobs from your profile database.</p>
             </div>
           ) : (
-            <JobsTable jobs={paginatedJobs} />
+            <JobsTable jobs={paginatedJobs} currentPage={currentPage} />
           )}
         </div>
 
@@ -257,7 +285,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
               totalPages={totalPages}
               totalResults={totalResults}
               resultsPerPage={PAGE_SIZE}
-              onPageChange={setCurrentPage}
+              onPageChange={handlePageChange}
             />
             
             {/* Adzuna Credit footer */}
