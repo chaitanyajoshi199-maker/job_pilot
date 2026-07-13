@@ -69,8 +69,10 @@ async function resolveCompanyUrls(
   sourceUrl: string,
   companyName: string
 ): Promise<{ homepageUrl: string; resolvedUrl: string }> {
-  const domainNoHyphens = companyName.replace(/\s+/g, "").toLowerCase();
-  const domainWithHyphens = companyName.replace(/\s+/g, "-").toLowerCase();
+  // Clean punctuation (commas, periods, ampersands, etc.) from the company name
+  const cleanName = companyName.replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  const domainNoHyphens = cleanName.replace(/\s+/g, "").toLowerCase();
+  const domainWithHyphens = cleanName.replace(/\s+/g, "-").toLowerCase();
   const urlNoHyphens = `https://www.${domainNoHyphens}.com`;
   const urlWithHyphens = `https://www.${domainWithHyphens}.com`;
 

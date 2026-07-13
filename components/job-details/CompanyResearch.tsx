@@ -222,14 +222,16 @@ export function CompanyResearch({
             const filteredSources = (dossier.sources || []).filter((src) => {
               try {
                 const urlObj = new URL(src);
-                return !urlObj.hostname.includes("adzuna.");
+                if (urlObj.hostname.includes("adzuna.")) return false;
+                // Reject hostnames with invalid characters like commas or spaces
+                return /^[a-zA-Z0-9.-]+$/.test(urlObj.hostname);
               } catch (_) {
                 return false;
               }
             });
 
             // Smart client-side fallback: use hyphenated domain name for multi-word companies
-            const cleanName = companyName.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+            const cleanName = companyName.replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, " ").trim();
             const domainName = cleanName.includes(" ")
               ? cleanName.replace(/\s+/g, "-").toLowerCase()
               : cleanName.toLowerCase();
