@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SearchControls } from "./SearchControls";
 import { JobFilters } from "./JobFilters";
@@ -9,6 +9,7 @@ import { JobsPagination } from "./JobsPagination";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { insforge } from "@/lib/insforge-client";
 import { posthog } from "@/lib/posthog-client";
+import { Job } from "@/types/job";
 
 function getRelativeTimeDisplay(dateString: string): string {
   const date = new Date(dateString);
@@ -43,7 +44,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
     return pageVal ? Number(pageVal) : 1;
   }, [searchParams]);
 
-  const [jobs, setJobs] = useState<any[]>([]);
+  const [jobs, setJobs] = useState<Job[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [matchFilter, setMatchFilter] = useState("all");
   const [sortBy, setSortBy] = useState("score");
@@ -73,7 +74,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
   const [searchResult, setSearchResult] = useState<{ totalFound: number; savedMatches: number } | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
 
-  const fetchJobs = async (showLoadingSpinner = true) => {
+  const fetchJobs = useCallback(async (showLoadingSpinner = true) => {
     try {
       if (showLoadingSpinner) {
         setIsLoading(true);
@@ -118,14 +119,17 @@ export function FindJobsClient({ userId }: { userId: string }) {
         setIsLoading(false);
       }
     }
-  };
+  }, [userId]);
 
   // Load jobs on mount
   useEffect(() => {
     if (userId) {
-      fetchJobs(true);
+      const timer = setTimeout(() => {
+        fetchJobs(true);
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [userId]);
+  }, [userId, fetchJobs]);
 
   // Trigger search execution printout
   const handleSearch = async (title: string, location: string) => {
@@ -170,9 +174,10 @@ export function FindJobsClient({ userId }: { userId: string }) {
       setMatchFilter("all");
       setSortBy("score");
       handlePageChange(1);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Search failed:", err);
-      setSearchError(err.message || "An unexpected error occurred during the search.");
+      const errMsg = err instanceof Error ? err.message : "An unexpected error occurred during the search.";
+      setSearchError(errMsg);
     } finally {
       setIsSearching(false);
     }
@@ -253,7 +258,7 @@ export function FindJobsClient({ userId }: { userId: string }) {
       )}
 
       {/* Main List Section */}
-      <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)] w-full flex flex-col gap-6">
+      <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)] w-full flex flex-col gap-6">
         {/* Filtering and Sorting Row */}
         <JobFilters
           searchQuery={searchQuery}

@@ -1,10 +1,12 @@
+import { Profile } from "@/types/profile";
+
 export interface ProfileCompletionDetails {
   completionPercentage: number;
   missingFields: string[];
   isComplete: boolean;
 }
 
-export function getProfileCompletionDetails(profile: any): ProfileCompletionDetails {
+export function getProfileCompletionDetails(profile: Profile | null): ProfileCompletionDetails {
   if (!profile) {
     return {
       completionPercentage: 0,

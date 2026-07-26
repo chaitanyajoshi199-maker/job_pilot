@@ -49,19 +49,19 @@ export function JobsTable({ jobs, currentPage }: JobsTableProps) {
       <table className="w-full text-left border-collapse min-w-[700px]">
         <thead>
           <tr className="border-b border-border">
-            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-4 px-6">
+            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-3.5 px-4 sm:px-6">
               Company
             </th>
-            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-4 px-6">
+            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-3.5 px-4 sm:px-6">
               Role
             </th>
-            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-4 px-6 w-[200px]">
+            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-3.5 px-4 sm:px-6 w-[180px] sm:w-[200px]">
               Match Score
             </th>
-            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-4 px-6">
+            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-3.5 px-4 sm:px-6">
               Salary Est.
             </th>
-            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-4 px-6 text-right">
+            <th className="text-xs font-semibold text-text-secondary uppercase tracking-wider py-3.5 px-4 sm:px-6 text-right">
               Date Found
             </th>
           </tr>
@@ -74,9 +74,9 @@ export function JobsTable({ jobs, currentPage }: JobsTableProps) {
               className="hover:bg-surface-secondary cursor-pointer transition-colors group"
             >
               {/* Company */}
-              <td className="py-4 px-6 flex items-center gap-3">
-                <div className="w-9 h-9 bg-surface-tertiary border border-border flex items-center justify-center rounded-lg shadow-[0px_1px_2px_rgba(0,0,0,0.02)] shrink-0">
-                  <Building2 className="h-5 w-5 text-text-secondary" />
+              <td className="py-3.5 px-4 sm:px-6 flex items-center gap-3">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 bg-surface-tertiary border border-border flex items-center justify-center rounded-lg shadow-[0px_1px_2px_rgba(0,0,0,0.02)] shrink-0">
+                  <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-text-secondary" />
                 </div>
                 <span className="font-semibold text-text-primary text-sm group-hover:text-accent transition-colors">
                   {job.company}
@@ -84,14 +84,14 @@ export function JobsTable({ jobs, currentPage }: JobsTableProps) {
               </td>
 
               {/* Role */}
-              <td className="py-4 px-6 text-sm text-text-primary font-medium">
+              <td className="py-3.5 px-4 sm:px-6 text-sm text-text-primary font-medium">
                 {job.title}
               </td>
 
               {/* Match Score */}
-              <td className="py-4 px-6 text-sm text-text-primary font-semibold">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1 bg-border rounded-full overflow-hidden max-w-[100px]">
+              <td className="py-3.5 px-4 sm:px-6 text-sm text-text-primary font-semibold">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="flex-1 h-1 bg-border rounded-full overflow-hidden max-w-[80px] sm:max-w-[100px]">
                     <div
                       className={`h-full rounded-full ${getScoreColor(job.match_score)}`}
                       style={{ width: `${job.match_score}%` }}
@@ -102,12 +102,12 @@ export function JobsTable({ jobs, currentPage }: JobsTableProps) {
               </td>
 
               {/* Salary Est */}
-              <td className="py-4 px-6 text-sm text-text-secondary font-medium">
+              <td className="py-3.5 px-4 sm:px-6 text-sm text-text-secondary font-medium whitespace-nowrap">
                 {job.salary || "N/A"}
               </td>
 
               {/* Date Found */}
-              <td className="py-4 px-6 text-sm text-text-secondary font-medium text-right">
+              <td className="py-3.5 px-4 sm:px-6 text-sm text-text-secondary font-medium text-right whitespace-nowrap">
                 {job.date_found_display}
               </td>
             </tr>

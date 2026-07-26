@@ -1,4 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { Profile } from "@/types/profile";
+import { WorkRole } from "@/agent/types";
 
 export interface PolishedResumeData {
   summary: string;
@@ -12,15 +14,15 @@ export interface PolishedResumeData {
   }>;
 }
 
-export async function generatePolishedResumeData(profile: any): Promise<PolishedResumeData> {
+export async function generatePolishedResumeData(profile: Profile): Promise<PolishedResumeData> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY environment variable is not set.");
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-flash-latest to utilize full 1,500 RPD free tier quota
-  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+  // Using gemini-2.5-flash to utilize full 1,500 RPD free tier quota
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   const systemInstruction = `You are a professional resume writer. Your job is to take raw, rough candidate profile details and polish them into a high-quality professional summary and experience descriptions.
 Your output must be a single valid JSON object that strictly adheres to the structure and schema below.
@@ -59,7 +61,7 @@ Important Rules:
     yearsExperience: profile.years_experience,
     skills: profile.skills || [],
     education: profile.education || {},
-    roles: rawRoles.map((role: any) => ({
+    roles: rawRoles.map((role: WorkRole) => ({
       company: role.company,
       title: role.title,
       startDate: role.startDate,
@@ -102,8 +104,9 @@ Important Rules:
   try {
     const parsed = JSON.parse(cleanText);
     return parsed as PolishedResumeData;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[generator] JSON Parse Error. Raw response text was:", responseText);
-    throw new Error(`Structured JSON parsing failed during resume content generation: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Structured JSON parsing failed during resume content generation: ${message}`);
   }
 }

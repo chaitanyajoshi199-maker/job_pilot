@@ -8,8 +8,8 @@ export async function extractProfileFromResumeText(text: string): Promise<Extrac
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-flash-latest to utilize full 1,500 RPD free tier quota
-  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+  // Using gemini-2.5-flash to utilize full 1,500 RPD free tier quota
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   const systemInstruction = `You are an expert resume parsing AI. Analyze the raw text of the resume and extract structured profile data.
 Your output must be a single valid JSON object that strictly adheres to the structure and schema below.
@@ -101,10 +101,11 @@ Important Rules:
   let parsedData;
   try {
     parsedData = JSON.parse(cleanText);
-  } catch (parseError: any) {
+  } catch (parseError: unknown) {
     console.error("[extractor] JSON Parse Error. Raw response text was:", responseText);
     console.error("[extractor] JSON Parse Error. Cleaned text was:", cleanText);
-    throw new Error(`Structured JSON parsing failed: ${parseError.message}`);
+    const message = parseError instanceof Error ? parseError.message : String(parseError);
+    throw new Error(`Structured JSON parsing failed: ${message}`);
   }
 
   const validatedData = ExtractedProfileSchema.parse(parsedData);

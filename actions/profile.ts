@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createInsforgeServer } from "@/lib/insforge-server";
+import { ProfileInput } from "@/types/profile";
 
-function calculateProfileCompletion(profileData: any) {
+function calculateProfileCompletion(profileData: ProfileInput) {
   let score = 0;
 
   if (profileData.fullName && profileData.fullName.trim() !== "") {
@@ -59,7 +60,7 @@ function calculateProfileCompletion(profileData: any) {
   };
 }
 
-export async function saveProfile(profileData: any) {
+export async function saveProfile(profileData: ProfileInput) {
   try {
     const insforge = await createInsforgeServer();
     const { data: { user } } = await insforge.auth.getCurrentUser();

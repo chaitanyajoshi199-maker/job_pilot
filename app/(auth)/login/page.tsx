@@ -4,7 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getOAuthUrl } from "@/actions/auth";
-import posthog from "posthog-js";
+import { safeCapture } from "@/lib/posthog-client";
 import { Navbar } from "@/components/layout/Navbar";
 
 function LoginForm() {
@@ -12,34 +12,37 @@ function LoginForm() {
   const errorParam = searchParams.get("error");
 
   const [loadingProvider, setLoadingProvider] = React.useState<"google" | "github" | null>(null);
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [localErrorMessage, setLocalErrorMessage] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (errorParam) {
-      setErrorMessage(decodeURIComponent(errorParam));
-    }
-  }, [errorParam]);
+  const errorMessage = localErrorMessage || (errorParam ? decodeURIComponent(errorParam) : null);
 
   const handleLogin = async (provider: "google" | "github") => {
     setLoadingProvider(provider);
-    setErrorMessage(null);
+    setLocalErrorMessage(null);
 
-    posthog.capture("login_initiated", { provider });
+    try {
+      safeCapture("login_initiated", { provider });
 
-    const result = await getOAuthUrl(provider);
+      const result = await getOAuthUrl(provider);
 
-    if (!result.success || !result.url) {
-      const errorMsg = result.error || `Failed to initiate login with ${provider}`;
-      setErrorMessage(errorMsg);
+      if (!result?.success || !result?.url) {
+        const errorMsg = result?.error || `Failed to initiate login with ${provider}`;
+        setLocalErrorMessage(errorMsg);
+        setLoadingProvider(null);
+        safeCapture("login_failed", { provider, error: errorMsg });
+      } else {
+        window.location.assign(result.url);
+      }
+    } catch (err: unknown) {
+      console.error("[LoginForm] OAuth error:", err);
+      const errMsg = err instanceof Error ? err.message : "An unexpected network error occurred while connecting to authentication server.";
+      setLocalErrorMessage(errMsg);
       setLoadingProvider(null);
-      posthog.capture("login_failed", { provider, error: errorMsg });
-    } else {
-      window.location.assign(result.url);
     }
   };
 
   return (
-    <div className="relative w-full max-w-[400px] bg-surface border border-border rounded-2xl p-8 shadow-md flex flex-col gap-6">
+    <div className="relative w-full max-w-[400px] bg-surface border border-border rounded-2xl p-5 sm:p-8 shadow-md flex flex-col gap-6">
       {/* Brand Logo Header */}
       <div className="flex flex-col items-center text-center gap-2">
         <div className="h-[40px] w-[40px] rounded-[10px] bg-gradient-to-tr from-accent to-accent-dark flex items-center justify-center text-white font-bold text-lg shadow-sm">
@@ -64,8 +67,9 @@ function LoginForm() {
       <div className="flex flex-col gap-3 mt-2">
         {/* Google Button */}
         <Button
+          type="button"
           variant="secondary"
-          className="w-full relative h-[44px] flex items-center justify-center gap-3 border border-border hover:bg-surface-secondary text-text-primary font-medium transition-all duration-200"
+          className="w-full relative h-[44px] flex items-center justify-center gap-3 border border-border hover:bg-surface-secondary text-text-primary font-medium transition-all duration-200 cursor-pointer active:scale-[0.98]"
           onClick={() => handleLogin("google")}
           disabled={loadingProvider !== null}
         >
@@ -115,8 +119,9 @@ function LoginForm() {
 
         {/* GitHub Button */}
         <Button
+          type="button"
           variant="dark"
-          className="w-full relative h-[44px] flex items-center justify-center gap-3 bg-text-primary text-white hover:bg-text-primary/95 font-medium transition-all duration-200"
+          className="w-full relative h-[44px] flex items-center justify-center gap-3 bg-text-primary text-white hover:bg-text-primary/95 font-medium transition-all duration-200 cursor-pointer active:scale-[0.98]"
           onClick={() => handleLogin("github")}
           disabled={loadingProvider !== null}
         >

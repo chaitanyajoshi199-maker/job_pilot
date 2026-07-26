@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createInsforgeServer } from "@/lib/insforge-server";
 import { generatePolishedResumeData, PolishedResumeData } from "@/agent/generator";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
+import { Profile } from "@/types/profile";
 
 const styles = StyleSheet.create({
   page: {
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const ResumePDF = ({ profile, polishedData }: { profile: any; polishedData: PolishedResumeData }) => {
+const ResumePDF = ({ profile, polishedData }: { profile: Profile; polishedData: PolishedResumeData }) => {
   const contactParts = [];
   if (profile.email) contactParts.push(profile.email);
   if (profile.phone) contactParts.push(profile.phone);
@@ -201,8 +202,12 @@ const ResumePDF = ({ profile, polishedData }: { profile: any; polishedData: Poli
     </Document>
   );
 };
+const renderResume = async (profile: Profile, polishedData: PolishedResumeData) => {
+  const resumePdfElement = <ResumePDF profile={profile} polishedData={polishedData} />;
+  return renderToBuffer(resumePdfElement);
+};
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
     const insforge = await createInsforgeServer();
     const { data: { user } } = await insforge.auth.getCurrentUser();
@@ -230,10 +235,11 @@ export async function POST(req: NextRequest) {
     let polishedData: PolishedResumeData;
     try {
       polishedData = await generatePolishedResumeData(profile);
-    } catch (genError: any) {
+    } catch (genError: unknown) {
       console.error("[ResumeGenerate] AI generator error:", genError);
       let errMsg = "Failed to polish resume content using AI. Please try again.";
-      if (genError?.message?.includes("503") || genError?.message?.includes("high demand") || genError?.message?.includes("quota")) {
+      const message = genError instanceof Error ? genError.message : String(genError);
+      if (message.includes("503") || message.includes("high demand") || message.includes("quota")) {
         errMsg = "The AI service is currently experiencing high demand. Please wait a few seconds and try again.";
       }
       return NextResponse.json({ error: errMsg }, { status: 503 });
@@ -242,7 +248,7 @@ export async function POST(req: NextRequest) {
     // 3. Render PDF document to buffer using @react-pdf/renderer
     let pdfBuffer: Buffer;
     try {
-      pdfBuffer = await renderToBuffer(<ResumePDF profile={profile} polishedData={polishedData} />);
+      pdfBuffer = await renderResume(profile, polishedData);
     } catch (pdfError) {
       console.error("[ResumeGenerate] @react-pdf/renderer error:", pdfError);
       return NextResponse.json(
@@ -305,10 +311,11 @@ export async function POST(req: NextRequest) {
       success: true,
       resumeUrl: "/api/resume/download",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[ResumeGenerate] Unexpected error:", error);
+    const errMsg = error instanceof Error ? error.message : "An unexpected error occurred during resume generation.";
     return NextResponse.json(
-      { error: error?.message || "An unexpected error occurred during resume generation." },
+      { error: errMsg },
       { status: 500 }
     );
   }

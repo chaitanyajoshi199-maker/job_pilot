@@ -7,9 +7,10 @@ import { ArrowLeft, AlertCircle } from "lucide-react";
 import { JobInfo } from "./JobInfo";
 import { MatchScore } from "./MatchScore";
 import { JobDescription } from "./JobDescription";
-import { CompanyResearch } from "./CompanyResearch";
+import { CompanyResearch, CompanyResearchDossier } from "./CompanyResearch";
 import { JobActions } from "./JobActions";
 import { posthog } from "@/lib/posthog-client";
+import { Job } from "@/types/job";
 
 // Formats found_at date to a relative string (e.g. "1 hour ago")
 function getRelativeTimeDisplay(dateString: string): string {
@@ -34,13 +35,13 @@ function getRelativeTimeDisplay(dateString: string): string {
 }
 
 type JobDetailsClientProps = {
-  initialJob: any;
+  initialJob: Job;
   userId: string;
 };
 
 export function JobDetailsClient({ initialJob, userId }: JobDetailsClientProps) {
   const searchParams = useSearchParams();
-  const [job, setJob] = useState<any>(initialJob);
+  const [job, setJob] = useState<Job>(initialJob);
   const [isResearching, setIsResearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,9 +80,10 @@ export function JobDetailsClient({ initialJob, userId }: JobDetailsClientProps) 
       if (result.data) {
         setJob(result.data);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[JobDetailsClient.handleResearch]", err);
-      setError(err.message || "An unexpected error occurred during company research. Please try again.");
+      const errMsg = err instanceof Error ? err.message : "An unexpected error occurred during company research. Please try again.";
+      setError(errMsg);
     } finally {
       setIsResearching(false);
     }
@@ -133,7 +135,7 @@ export function JobDetailsClient({ initialJob, userId }: JobDetailsClientProps) 
       {/* AI Company Research Card */}
       <CompanyResearch
         companyName={job.company}
-        dossier={job.company_research}
+        dossier={job.company_research as CompanyResearchDossier | null}
         onResearch={handleResearch}
         isResearching={isResearching}
         sourceUrl={job.source_url || undefined}

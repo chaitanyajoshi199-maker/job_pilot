@@ -1,6 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { searchJobs, AdzunaJob } from "@/lib/adzuna";
 import { createInsforgeServer } from "@/lib/insforge-server";
+import { Profile } from "@/types/profile";
+
+type InsforgeServerClient = Awaited<ReturnType<typeof createInsforgeServer>>;
 
 export type ScoredJobOutput = {
   matchScore: number;
@@ -13,7 +16,7 @@ export type ScoredJobOutput = {
  * Logs a message to the agent_logs table for traceability.
  */
 async function logMessage(
-  insforge: any,
+  insforge: InsforgeServerClient,
   runId: string,
   userId: string,
   message: string,
@@ -39,15 +42,23 @@ async function logMessage(
   }
 }
 
+interface GeminiScoreResult {
+  index: number;
+  matchScore: number | string;
+  matchReason: string;
+  matchedSkills?: string[];
+  missingSkills?: string[];
+}
+
 /**
  * Scores multiple job listings against the candidate's profile in a single Gemini 2.5 Flash batch call.
  */
 async function scoreJobsBatchWithGemini(
   genAI: GoogleGenerativeAI,
   jobs: AdzunaJob[],
-  profile: any
+  profile: Profile
 ): Promise<ScoredJobOutput[]> {
-  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   const systemInstruction = `You are a sharp career strategist preparing a candidate to apply for a list of job opportunities.
 You will be given the candidate's profile (skills, experience, preferences) and an array of job postings.
@@ -141,7 +152,7 @@ ${jobs.map((job, idx) => `
     };
   }
 
-  parsed.results.forEach((item: any) => {
+  parsed.results.forEach((item: GeminiScoreResult) => {
     if (typeof item.index === "number" && item.index >= 0 && item.index < jobs.length) {
       const matchScore = typeof item.matchScore === "number" ? item.matchScore : parseInt(item.matchScore, 10) || 50;
       const matchReason = typeof item.matchReason === "string" ? item.matchReason : "No match reason generated.";
@@ -217,8 +228,8 @@ export async function discoverAndScoreJobs(
       `Adzuna API returned ${adzunaJobs.length} raw results.`,
       "info"
     );
-  } catch (err: any) {
-    const errorMsg = err.message || "Unknown error";
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
     await logMessage(
       insforge,
       runId,
@@ -252,8 +263,8 @@ export async function discoverAndScoreJobs(
   let scoredOutputs: ScoredJobOutput[] = [];
   try {
     scoredOutputs = await scoreJobsBatchWithGemini(genAI, adzunaJobs, profile);
-  } catch (err: any) {
-    const errorMsg = err.message || "Unknown Gemini batch error";
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
     console.error("[agent/adzuna] Failed to run batch scoring:", err);
     await logMessage(
       insforge,

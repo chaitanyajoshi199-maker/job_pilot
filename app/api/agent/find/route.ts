@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
         totalFound: result.totalFound,
         savedMatches: result.savedMatches,
       });
-    } catch (agentError: any) {
+    } catch (agentError: unknown) {
       console.error("[api/agent/find] Agent execution failed:", agentError);
 
       // 4. Mark run as failed in database
@@ -84,12 +84,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: agentError.message || "An error occurred during agent search execution.",
+          error: agentError instanceof Error ? agentError.message : "An error occurred during agent search execution.",
         },
         { status: 500 }
       );
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[api/agent/find] Route unexpected error:", error);
     return NextResponse.json(
       { error: "Internal server error" },

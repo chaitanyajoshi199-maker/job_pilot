@@ -15,7 +15,10 @@ export function SearchControls({ onSearch, isLoading }: SearchControlsProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -25,7 +28,7 @@ export function SearchControls({ onSearch, isLoading }: SearchControlsProps) {
   };
 
   return (
-    <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)] w-full flex flex-col gap-4">
+    <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.05),_0px_1px_2px_-1px_rgba(0,0,0,0.05)] w-full flex flex-col gap-4">
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
         {/* Job Title Input */}
         <div className="flex flex-col gap-1.5">
@@ -70,7 +73,7 @@ export function SearchControls({ onSearch, isLoading }: SearchControlsProps) {
         <Button 
           type="submit" 
           disabled={!mounted || isLoading || jobTitle.trim() === ""}
-          className="h-[38px] px-6 flex items-center gap-2 bg-accent text-accent-foreground hover:bg-accent-dark transition-all disabled:opacity-50"
+          className="h-[38px] px-6 w-full md:w-auto flex items-center justify-center gap-2 bg-accent text-accent-foreground hover:bg-accent-dark transition-all disabled:opacity-50"
         >
           {isLoading ? (
             <>

@@ -26,10 +26,9 @@ export function CompanyResearch({
   dossier,
   onResearch,
   isResearching,
-  sourceUrl,
 }: CompanyResearchProps) {
   return (
-    <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6 w-full">
+    <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6 w-full">
       {/* Card Header */}
       <div className="flex items-center justify-between border-b border-border-light pb-4 flex-wrap gap-3">
         <div className="flex items-center gap-3">
@@ -41,12 +40,12 @@ export function CompanyResearch({
           </h3>
         </div>
 
-        {/* Research Button (Only visible if research is NOT done yet, or maybe allow re-researching) */}
+        {/* Research Button */}
         {!dossier && (
           <Button
             onClick={onResearch}
             disabled={isResearching}
-            className="h-9 px-4 py-2 bg-accent hover:bg-accent-dark text-accent-foreground rounded-md text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+            className="h-9 px-4 py-2 bg-accent hover:bg-accent-dark text-accent-foreground rounded-md text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 w-full sm:w-auto justify-center disabled:opacity-50 disabled:pointer-events-none"
           >
             {isResearching ? (
               <>
@@ -69,7 +68,7 @@ export function CompanyResearch({
           <Loader2 className="h-10 w-10 text-accent animate-spin" />
           <div className="flex flex-col gap-1 max-w-[320px]">
             <h4 className="text-sm font-semibold text-text-primary">
-              Browsing {companyName}'s Website
+              Browsing {companyName}&apos;s Website
             </h4>
             <p className="text-xs text-text-muted">
               Our AI agent is initiating a cloud browser session with Browserbase to analyze company details, culture, stack, and interview topics. This may take up to a minute.
@@ -225,7 +224,7 @@ export function CompanyResearch({
                 if (urlObj.hostname.includes("adzuna.")) return false;
                 // Reject hostnames with invalid characters like commas or spaces
                 return /^[a-zA-Z0-9.-]+$/.test(urlObj.hostname);
-              } catch (_) {
+              } catch {
                 return false;
               }
             });
@@ -241,7 +240,7 @@ export function CompanyResearch({
             let displayHost = activeSource;
             try {
               displayHost = new URL(activeSource).hostname;
-            } catch (_) {}
+            } catch {}
 
             return (
               <div className="flex items-center gap-2 text-xs text-text-muted font-medium flex-wrap border-t border-border-light pt-4 mt-2">
@@ -269,7 +268,7 @@ export function CompanyResearch({
             No research yet
           </h3>
           <p className="text-xs text-text-secondary max-w-[280px]">
-            Click "Research Company" to let the AI browse {companyName}'s public pages and build a dossier.
+            Click &quot;Research Company&quot; to let the AI browse {companyName}&apos;s public pages and build a dossier.
           </p>
         </div>
       )}

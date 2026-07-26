@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, DragEvent, ChangeEvent, useEffect } from "react";
+import { useState, useRef, DragEvent, ChangeEvent } from "react";
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { insforge } from "@/lib/insforge-client";
@@ -31,11 +31,6 @@ export function ResumeSection({
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    setResumeUrl(initialResumeUrl);
-    setTimestamp(Date.now());
-  }, [initialResumeUrl]);
 
   const handleDrag = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -70,7 +65,7 @@ export function ResumeSection({
       console.log("[ResumeUpload] deleteResult error:", deleteResult.error);
 
       // 1. Upload file directly to InsForge Storage resumes bucket
-      const { data, error: uploadError } = await insforge.storage
+      const { error: uploadError } = await insforge.storage
         .from("resumes")
         .upload(`${userId}/resume.pdf`, file);
 
@@ -203,7 +198,7 @@ export function ResumeSection({
   };
 
   return (
-    <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+    <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
       <div>
         <h2 className="text-base font-semibold text-text-primary">Resume</h2>
         <p className="text-sm font-medium text-text-secondary mt-1">
@@ -213,7 +208,7 @@ export function ResumeSection({
 
       {/* Drag & Drop Box */}
       <div
-        className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center gap-4 transition-all duration-200 ${
+        className={`border-2 border-dashed rounded-xl p-5 sm:p-8 flex flex-col items-center justify-center gap-4 transition-all duration-200 ${
           isDragActive
             ? "border-accent bg-accent-muted/40"
             : "border-border-muted bg-surface-secondary hover:bg-surface-tertiary/20"

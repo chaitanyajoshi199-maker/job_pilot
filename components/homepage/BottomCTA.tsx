@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import posthog from "posthog-js";
+import { safeCapture } from "@/lib/posthog-client";
 
 export function BottomCTA() {
   return (
-    <section className="relative w-full overflow-hidden py-32 flex flex-col items-center text-center px-4 border-t border-border">
+    <section className="relative w-full overflow-hidden py-16 sm:py-24 md:py-32 flex flex-col items-center text-center px-4 border-t border-border">
       {/* Soft gradient background */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[800px] pointer-events-none opacity-40 blur-[100px]"
@@ -20,23 +20,23 @@ export function BottomCTA() {
         }}
       />
 
-      <div className="relative z-10 max-w-3xl flex flex-col items-center gap-8">
-        <h2 className="text-4xl md:text-5xl font-bold text-text-darkest tracking-tight">
-          Your next job search can feel a<br />lot less overwhelming
+      <div className="relative z-10 max-w-3xl flex flex-col items-center gap-6 sm:gap-8">
+        <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold text-text-darkest tracking-tight">
+          Your next job search can feel a<br className="hidden sm:inline" /> lot less overwhelming
         </h2>
 
-        <p className="text-lg text-text-secondary max-w-[600px]">
+        <p className="text-base sm:text-lg text-text-secondary max-w-[600px] px-2">
           Set up your profile, upload your resume, and start finding matches in minutes.
         </p>
 
-        <div className="flex items-center gap-4 mt-4">
-          <Link href="/login">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mt-2 sm:mt-4 w-full sm:w-auto px-4">
+          <Link href="/login" className="w-full sm:w-auto">
             <Button
               variant="dark"
               size="lg"
-              className="px-6"
+              className="w-full sm:w-auto px-6 justify-center"
               onClick={() =>
-                posthog.capture("homepage_cta_clicked", {
+                safeCapture("homepage_cta_clicked", {
                   cta: "get_started",
                   position: "bottom_cta",
                 })
@@ -49,13 +49,13 @@ export function BottomCTA() {
               </svg>
             </Button>
           </Link>
-          <Link href="/find-jobs">
+          <Link href="/find-jobs" className="w-full sm:w-auto">
             <Button
               variant="secondary"
               size="lg"
-              className="px-6"
+              className="w-full sm:w-auto px-6 justify-center"
               onClick={() =>
-                posthog.capture("homepage_cta_clicked", {
+                safeCapture("homepage_cta_clicked", {
                   cta: "find_first_match",
                   position: "bottom_cta",
                 })

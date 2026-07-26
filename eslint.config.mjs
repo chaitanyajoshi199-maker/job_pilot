@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".gemini/**",
+    ".agents/**",
+    ".claude/**",
+    "agent/test_list_simple.js",
   ]),
 ]);
 

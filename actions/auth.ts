@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthActions } from "@insforge/sdk/ssr";
 import { getPostHogClient, shutdownPostHog } from "@/lib/posthog-server";
@@ -8,9 +8,22 @@ import { getPostHogClient, shutdownPostHog } from "@/lib/posthog-server";
 export async function getOAuthUrl(provider: "google" | "github") {
   try {
     const cookieStore = await cookies();
+    const reqHeaders = await headers();
     const auth = createAuthActions({ cookies: cookieStore });
     
-    const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    // Dynamically infer request host and protocol so mobile devices connecting via local IP work seamlessly
+    const host = reqHeaders.get("host") || "localhost:3000";
+    const protocol =
+      reqHeaders.get("x-forwarded-proto") ||
+      (host.includes("localhost") ||
+      host.startsWith("127.") ||
+      host.startsWith("192.") ||
+      host.startsWith("10.") ||
+      host.startsWith("172.")
+        ? "http"
+        : "https");
+
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || `${protocol}://${host}`;
     const redirectTo = `${origin}/callback`;
     
     const { data, error } = await auth.signInWithOAuth(provider, {

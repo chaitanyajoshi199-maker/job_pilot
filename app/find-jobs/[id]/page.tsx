@@ -84,7 +84,7 @@ export default async function JobDetailsPage({ params }: Props) {
               Job listing not found
             </h2>
             <p className="text-xs text-text-muted">
-              We couldn't retrieve the details for this job listing. It may have been removed or you may not have permission to view it.
+              We couldn&apos;t retrieve the details for this job listing. It may have been removed or you may not have permission to view it.
             </p>
             <Button variant="default" className="bg-accent text-accent-foreground w-full mt-2" asChild>
               <Link href="/find-jobs" className="inline-flex items-center gap-2">
@@ -102,7 +102,7 @@ export default async function JobDetailsPage({ params }: Props) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-8 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
         {/* SEO Heading */}
         <h1 className="sr-only">
           {job.title} at {job.company} — Job Details

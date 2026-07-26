@@ -3,6 +3,10 @@ import { z } from "zod";
 import { createInsforgeServer } from "@/lib/insforge-server";
 import { browserbase } from "@/lib/browserbase";
 import { createStagehandInstance } from "@/lib/stagehand";
+import { Profile } from "@/types/profile";
+import { Job } from "@/types/job";
+
+type InsforgeServerClient = Awaited<ReturnType<typeof createInsforgeServer>>;
 
 // Structure of the final dossier
 export interface CompanyResearchDossier {
@@ -21,7 +25,7 @@ export interface CompanyResearchDossier {
  * Logs a message to the agent_logs table for traceability.
  */
 async function logMessage(
-  insforge: any,
+  insforge: InsforgeServerClient,
   runId: string,
   userId: string,
   message: string,
@@ -57,7 +61,7 @@ async function checkUrlExists(url: string): Promise<boolean> {
     const res = await fetch(url, { method: "HEAD", signal: controller.signal });
     clearTimeout(timeoutId);
     return res.status < 500;
-  } catch (_) {
+  } catch {
     return false;
   }
 }
@@ -137,9 +141,9 @@ async function resolveCompanyUrls(
  * Synthesizes the final company research dossier using Gemini.
  */
 async function synthesizeDossier(
-  job: any,
-  profile: any,
-  companyResearch: any
+  job: Job,
+  profile: Profile,
+  companyResearch: unknown
 ): Promise<CompanyResearchDossier> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -147,7 +151,7 @@ async function synthesizeDossier(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   const systemInstruction = `You are a sharp career strategist preparing a candidate to apply for a specific role.
 You are given:
@@ -232,7 +236,7 @@ Work history: ${JSON.stringify(profile.work_experience || [])}`;
 export async function researchCompany(
   jobId: string,
   userId: string
-): Promise<{ success: boolean; data?: any; error?: string }> {
+): Promise<{ success: boolean; data?: CompanyResearchDossier; error?: string }> {
   const insforge = await createInsforgeServer();
 
   // 1. Fetch job record
@@ -277,9 +281,15 @@ export async function researchCompany(
     return { success: false, error: "Profile not found." };
   }
 
-  let companyResearchData: any = {};
-  let crawledUrls: string[] = [];
-  let researchSucceeded = false;
+  const companyResearchData: {
+    homepage?: unknown;
+    subPages?: Array<{
+      url: string;
+      kind: string;
+      data: unknown;
+    }>;
+  } = {};
+  const crawledUrls: string[] = [];
 
   // 3. Resolve Redirects to find company URLs
   const { homepageUrl, resolvedUrl } = await resolveCompanyUrls(job.source_url, job.company);
@@ -294,8 +304,8 @@ export async function researchCompany(
     jobId
   );
 
-  let session: any = null;
-  let stagehand: any = null;
+  let session: Awaited<ReturnType<typeof browserbase.sessions.create>> | null = null;
+  let stagehand: Awaited<ReturnType<typeof createStagehandInstance>> | null = null;
 
   try {
     // 4. Create Browserbase Session
@@ -319,10 +329,9 @@ export async function researchCompany(
 
     // 6. homepage extraction
     await page.goto(homepageUrl, { waitUntil: "domcontentloaded" });
-    const homepageData = await stagehand.extract({
-      instruction:
-        "This is a company's homepage. Capture what the company actually does, who it's for, and any concrete signals (funding, customers, scale, mission, recent launches). Then find the internal links most worth visiting to research them as an employer.",
-      schema: z.object({
+    const homepageData = await stagehand!.extract(
+      "This is a company's homepage. Capture what the company actually does, who it's for, and any concrete signals (funding, customers, scale, mission, recent launches). Then find the internal links most worth visiting to research them as an employer.",
+      z.object({
         oneLiner: z.string().describe("What the company does in one sentence"),
         productSummary: z.string().describe("What they build/sell and who it's for"),
         signals: z.array(z.string()).describe("Funding, notable customers, scale, mission, recent news"),
@@ -340,8 +349,8 @@ export async function researchCompany(
             ]),
           })
         ).describe("Internal links worth visiting"),
-      }),
-    });
+      })
+    );
 
     companyResearchData.homepage = homepageData;
 
@@ -372,7 +381,7 @@ export async function researchCompany(
             const homeHost = new URL(homepageUrl).hostname.replace("www.", "");
             const linkHost = urlObj.hostname.replace("www.", "");
             return linkHost === homeHost || linkHost.endsWith(homeHost);
-          } catch (_) {
+          } catch {
             return false;
           }
         })
@@ -408,44 +417,44 @@ export async function researchCompany(
           );
 
           await page.goto(absoluteUrl, { waitUntil: "domcontentloaded" });
-          const subPageResult = await stagehand.extract({
-            instruction:
-              "Extract substance that helps a candidate understand this company before applying: what they do, their values and how they work, the specific technologies and tools they use, notable projects or customers, and how the team operates. Ignore nav, footers, cookie banners, and generic marketing copy.",
-            schema: z.object({
+          const subPageResult = await stagehand!.extract(
+            "Extract substance that helps a candidate understand this company before applying: what they do, their values and how they work, the specific technologies and tools they use, notable projects or customers, and how the team operates. Ignore nav, footers, cookie banners, and generic marketing copy.",
+            z.object({
               keyPoints: z.array(z.string()),
               technologies: z.array(z.string()).describe("Specific languages, frameworks, tools, platforms"),
               valuesOrCulture: z.array(z.string()).describe("Stated values, working style, team norms"),
               notable: z.array(z.string()).describe("Customers, funding, scale, projects, awards"),
-            }),
-          });
+            })
+          );
 
-          companyResearchData.subPages.push({
+          companyResearchData.subPages!.push({
             url: absoluteUrl,
             kind: link.kind,
             data: subPageResult,
           });
-        } catch (subErr: any) {
+        } catch (subErr: unknown) {
+          const errorMsg = subErr instanceof Error ? subErr.message : String(subErr);
           console.error(`[agent/research] Failed to crawl subpage ${link.url}:`, subErr);
           await logMessage(
             insforge,
             runId,
             userId,
-            `Warning: Failed to crawl subpage ${link.url}. Error: ${subErr.message || subErr}`,
+            `Warning: Failed to crawl subpage ${link.url}. Error: ${errorMsg}`,
             "warning",
             jobId
           );
         }
       }
 
-      researchSucceeded = true;
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
     console.error("[agent/research] Browserbase/Stagehand crawler error:", err);
     await logMessage(
       insforge,
       runId,
       userId,
-      `Warning: Cloud browser research failed: ${err.message || err}. Falling back to dossier synthesis from job description and candidate profile.`,
+      `Warning: Cloud browser research failed: ${errorMsg}. Falling back to dossier synthesis from job description and candidate profile.`,
       "warning",
       jobId
     );
@@ -501,16 +510,17 @@ export async function researchCompany(
     );
 
     return { success: true, data: updatedJob };
-  } catch (synErr: any) {
+  } catch (synErr: unknown) {
+    const errorMsg = synErr instanceof Error ? synErr.message : String(synErr);
     console.error("[agent/research] Synthesis/Save failed:", synErr);
     await logMessage(
       insforge,
       runId,
       userId,
-      `Error: Company research synthesis failed: ${synErr.message || synErr}`,
+      `Error: Company research synthesis failed: ${errorMsg}`,
       "error",
       jobId
     );
-    return { success: false, error: synErr.message || String(synErr) };
+    return { success: false, error: errorMsg };
   }
 }

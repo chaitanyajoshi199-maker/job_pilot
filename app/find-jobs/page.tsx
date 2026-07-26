@@ -24,7 +24,7 @@ export default async function FindJobsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-8 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
         {/* SEO Heading */}
         <h1 className="sr-only">Find Jobs</h1>
         

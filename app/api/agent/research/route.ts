@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, data: result.data });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[api/agent/research]", error);
     return NextResponse.json(
       { success: false, error: "Internal server error" },

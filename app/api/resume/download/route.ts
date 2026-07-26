@@ -40,10 +40,11 @@ export async function GET(req: NextRequest) {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[ResumeDownload] Unexpected error:", error);
+    const errMsg = error instanceof Error ? error.message : "An unexpected error occurred during resume download.";
     return NextResponse.json(
-      { error: error?.message || "An unexpected error occurred during resume download." },
+      { error: errMsg },
       { status: 500 }
     );
   }

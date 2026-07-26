@@ -6,6 +6,14 @@ import { Footer } from "@/components/layout/Footer";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import { getProfileCompletionDetails } from "@/lib/profile";
 
+function getFilterDates() {
+  const now = Date.now();
+  return {
+    sevenDaysAgoDate: new Date(now - 7 * 24 * 60 * 60 * 1000),
+    thirtyDaysAgoTime: now - 30 * 24 * 60 * 60 * 1000,
+  };
+}
+
 export default async function DashboardPage() {
   const insforge = await createInsforgeServer();
   const { data: { user } } = await insforge.auth.getCurrentUser();
@@ -24,7 +32,7 @@ export default async function DashboardPage() {
   const { isComplete, completionPercentage, missingFields } = getProfileCompletionDetails(profile);
 
   // Fetch real statistics and activities in parallel
-  const sevenDaysAgoDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const { sevenDaysAgoDate, thirtyDaysAgoTime } = getFilterDates();
   
   const [totalJobsRes, companiesResearchedRes, scoresRes, jobsThisWeekRes, runsRes, researchedJobsRes, research7DaysRes] = await Promise.all([
     insforge.database
@@ -117,8 +125,15 @@ export default async function DashboardPage() {
     jobsThisWeek,
   };
 
-  // Compile unified recent activity timeline list
-  const rawActivities: any[] = [];
+  interface ActivityItem {
+    id: string;
+    type: "jobs_found" | "research";
+    title: string;
+    time: string;
+    timestamp: number;
+    color: string;
+  }
+  const rawActivities: ActivityItem[] = [];
 
   if (runsRes.data) {
     runsRes.data.forEach((run) => {
@@ -181,7 +196,6 @@ export default async function DashboardPage() {
   const jobsOverTimeMap: Record<string, number> = {
     "Mon": 0, "Tue": 0, "Wed": 0, "Thu": 0, "Fri": 0, "Sat": 0, "Sun": 0
   };
-  const thirtyDaysAgoTime = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const jobsLast30Days = scores.filter((s) => s.found_at ? new Date(s.found_at).getTime() >= thirtyDaysAgoTime : false);
   jobsLast30Days.forEach((job) => {
     if (job.found_at) {
@@ -231,7 +245,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-8 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-[20px] font-bold text-text-primary">Dashboard</h1>
           <p className="text-xs text-text-muted">

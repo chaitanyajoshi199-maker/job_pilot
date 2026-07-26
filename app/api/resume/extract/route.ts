@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createInsforgeServer } from "@/lib/insforge-server";
 import { extractProfileFromResumeText } from "@/agent/extractor";
 import { PDFParse } from "pdf-parse";
 import path from "path";
 import { pathToFileURL } from "url";
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
     const insforge = await createInsforgeServer();
-    const { data: { user }, error: authError } = await insforge.auth.getCurrentUser();
+    const { data: { user } } = await insforge.auth.getCurrentUser();
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -73,13 +73,13 @@ export async function POST(req: NextRequest) {
     const profileData = await extractProfileFromResumeText(extractedText);
 
     return NextResponse.json({ success: true, data: profileData });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[ResumeExtract] Unexpected error:", error);
     let errorMessage = "An unexpected error occurred during extraction.";
-    const errorStr = String(error?.message || error || "").toLowerCase();
+    const errorStr = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
     
     if (
-      error?.status === 503 || 
+      (error instanceof Error && "status" in error && (error as { status?: number }).status === 503) || 
       errorStr.includes("503") || 
       errorStr.includes("service unavailable") || 
       errorStr.includes("high demand") || 
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       errorStr.includes("too many requests")
     ) {
       errorMessage = "The AI service is currently experiencing high demand. Please wait a few seconds and try again.";
-    } else if (error?.message) {
+    } else if (error instanceof Error) {
       errorMessage = error.message;
     }
     

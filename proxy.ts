@@ -6,8 +6,8 @@ export async function proxy(request: NextRequest) {
 
   // Update session cookies (handling auto-refresh of credentials)
   await updateSession({
-    requestCookies: request.cookies as any,
-    responseCookies: response.cookies as any,
+    requestCookies: request.cookies as unknown as Parameters<typeof updateSession>[0]["requestCookies"],
+    responseCookies: response.cookies as unknown as Parameters<typeof updateSession>[0]["responseCookies"],
   });
 
   const pathname = request.nextUrl.pathname;

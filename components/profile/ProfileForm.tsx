@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useEffect, FormEvent, ChangeEvent } from "react";
-import { Plus, X, Briefcase, PlusCircle, Trash2, Loader2 } from "lucide-react";
+import { useState, useEffect, FormEvent } from "react";
+import { Plus, X, PlusCircle, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveProfile } from "@/actions/profile";
+import { Profile } from "@/types/profile";
+
+function generateRandomId(): string {
+  return Math.random().toString(36).substring(2, 11);
+}
 
 interface WorkRole {
   id: string;
@@ -16,7 +21,7 @@ interface WorkRole {
 }
 
 interface ProfileFormProps {
-  profile?: any;
+  profile?: Profile | null;
   initialEmail?: string;
 }
 
@@ -54,7 +59,7 @@ export function ProfileForm({
   // Work Experience State
   const [roles, setRoles] = useState<WorkRole[]>(
     profile?.work_experience && Array.isArray(profile.work_experience)
-      ? profile.work_experience.map((role: any) => ({ ...role, id: role.id || Math.random().toString() }))
+      ? (profile.work_experience as WorkRole[]).map((role: WorkRole) => ({ ...role, id: role.id || generateRandomId() }))
       : []
   );
 
@@ -208,7 +213,7 @@ export function ProfileForm({
     setRoles(roles.filter((role) => role.id !== id));
   };
 
-  const handleRoleChange = (id: string, field: keyof WorkRole, value: any) => {
+  const handleRoleChange = (id: string, field: keyof WorkRole, value: string | boolean) => {
     setRoles(
       roles.map((role) => {
         if (role.id === id) {
@@ -228,7 +233,7 @@ export function ProfileForm({
   const inputClass = "bg-surface border border-border rounded-md px-3 py-2 text-sm text-text-primary placeholder-text-text-muted focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent w-full transition-colors duration-200 disabled:opacity-60 disabled:bg-surface-secondary";
 
   return (
-    <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-8">
+    <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-8">
       {/* Header */}
       <div>
         <h2 className="text-base font-semibold text-text-primary">Profile Information</h2>
@@ -480,10 +485,10 @@ export function ProfileForm({
           </p>
         )}
 
-        {roles.map((role, index) => (
+        {roles.map((role) => (
           <div
             key={role.id}
-            className="border border-border rounded-xl p-4 bg-surface-secondary flex flex-col gap-4 relative group"
+            className="border border-border rounded-xl p-3.5 sm:p-4 bg-surface-secondary flex flex-col gap-4 relative group"
           >
             <button
               type="button"
@@ -583,7 +588,7 @@ export function ProfileForm({
             <label className={labelClass}>Highest Degree</label>
             <select
               value={education.degree}
-              onChange={(e) => setEducation({ ...education, degree: e.target.value })}
+              onChange={(e) => setEducation({ ...education, degree: e.target.value as "High School" | "Bachelors" | "Masters" | "PhD" })}
               className={inputClass}
             >
               <option value="High School">High School</option>

@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { 
-  Briefcase, 
-  Sparkles, 
-  Building2, 
-  Calendar, 
-  TrendingUp, 
-  Clock, 
-  ChevronRight,
-  ArrowUpRight
-} from "lucide-react";
+import { Clock } from "lucide-react";
 import { 
   ResponsiveContainer, 
   AreaChart, 
@@ -94,7 +85,10 @@ export function DashboardClient({
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    const timer = setTimeout(() => {
+      setIsMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -110,14 +104,14 @@ export function DashboardClient({
       )}
 
       {/* Row 1 — Stats Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 w-full">
         {/* Stat Card 1 — Total Jobs Found */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
           <span className="text-xs font-semibold text-text-secondary tracking-wide uppercase">
             Total Jobs Found
           </span>
-          <div className="flex items-baseline gap-3 mt-1">
-            <span className="text-[30px] font-bold text-text-primary leading-none">
+          <div className="flex items-baseline flex-wrap gap-2 sm:gap-3 mt-1">
+            <span className="text-2xl sm:text-[30px] font-bold text-text-primary leading-none">
               {stats.totalJobs}
             </span>
             <span className="bg-success-lightest text-success-darker px-2 py-0.5 rounded text-xs font-semibold flex items-center gap-0.5">
@@ -130,12 +124,12 @@ export function DashboardClient({
         </div>
 
         {/* Stat Card 2 — Avg. Match Rate */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
           <span className="text-xs font-semibold text-text-secondary tracking-wide uppercase">
             Avg. Match Rate
           </span>
-          <div className="flex items-baseline gap-3 mt-1">
-            <span className="text-[30px] font-bold text-text-primary leading-none">
+          <div className="flex items-baseline flex-wrap gap-2 sm:gap-3 mt-1">
+            <span className="text-2xl sm:text-[30px] font-bold text-text-primary leading-none">
               {stats.avgMatchRate}%
             </span>
             <span className="bg-success-lightest text-success-darker px-2 py-0.5 rounded text-xs font-semibold flex items-center gap-0.5">
@@ -148,12 +142,12 @@ export function DashboardClient({
         </div>
 
         {/* Stat Card 3 — Companies Researched */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
           <span className="text-xs font-semibold text-text-secondary tracking-wide uppercase">
             Companies Researched
           </span>
           <div className="flex flex-col gap-0.5 mt-1">
-            <span className="text-[30px] font-bold text-text-primary leading-none">
+            <span className="text-2xl sm:text-[30px] font-bold text-text-primary leading-none">
               {stats.companiesResearched}
             </span>
             <span className="text-xs text-text-muted">
@@ -163,12 +157,12 @@ export function DashboardClient({
         </div>
 
         {/* Stat Card 4 — Jobs This Week */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-1.5 justify-between">
           <span className="text-xs font-semibold text-text-secondary tracking-wide uppercase">
             Jobs This Week
           </span>
           <div className="flex flex-col gap-0.5 mt-1">
-            <span className="text-[30px] font-bold text-text-primary leading-none">
+            <span className="text-2xl sm:text-[30px] font-bold text-text-primary leading-none">
               {stats.jobsThisWeek}
             </span>
             <span className="text-xs text-text-muted">
@@ -181,7 +175,7 @@ export function DashboardClient({
       {/* Row 2 — Recent Activity & Company Research Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
         {/* Recent Activity Card */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
           <h3 className="text-base font-semibold text-text-primary">
             Recent Activity
           </h3>
@@ -200,7 +194,7 @@ export function DashboardClient({
                         {act.title}
                       </span>
                       <span className="text-xs text-text-muted flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                        <Clock className="w-3 h-3 shrink-0" />
                         {formatRelativeTime(act.time)}
                       </span>
                     </div>
@@ -218,16 +212,16 @@ export function DashboardClient({
         </div>
 
         {/* Company Research Activity Bar Chart */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
           <h3 className="text-base font-semibold text-text-primary">
             Company Research Activity
           </h3>
-          <div className="h-[240px] w-full flex items-center justify-center">
+          <div className="h-[220px] sm:h-[240px] w-full flex items-center justify-center">
             {!isMounted ? (
               <div className="w-full h-full bg-surface-secondary animate-pulse rounded-lg" />
             ) : companyResearchData && companyResearchData.some(d => d.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={companyResearchData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <BarChart data={companyResearchData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-light)" />
                   <XAxis 
                     dataKey="name" 
@@ -272,17 +266,17 @@ export function DashboardClient({
 
       {/* Row 3 — Jobs Found Over Time & Match Score Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-        {/* Jobs Found Over Time Area Chart (wider, takes 2/3 cols on large screens) */}
-        <div className="lg:col-span-2 bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+        {/* Jobs Found Over Time Area Chart */}
+        <div className="lg:col-span-2 bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
           <h3 className="text-base font-semibold text-text-primary">
             Jobs Found Over Time
           </h3>
-          <div className="h-[240px] w-full flex items-center justify-center">
+          <div className="h-[220px] sm:h-[240px] w-full flex items-center justify-center">
             {!isMounted ? (
               <div className="w-full h-full bg-surface-secondary animate-pulse rounded-lg" />
             ) : jobsOverTimeData && jobsOverTimeData.some(d => d.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={jobsOverTimeData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <AreaChart data={jobsOverTimeData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="purpleGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="var(--color-accent)" stopOpacity={0.15}/>
@@ -332,16 +326,16 @@ export function DashboardClient({
         </div>
 
         {/* Match Score Distribution Bar Chart */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
           <h3 className="text-base font-semibold text-text-primary">
             Match Score Distribution
           </h3>
-          <div className="h-[240px] w-full flex items-center justify-center">
+          <div className="h-[220px] sm:h-[240px] w-full flex items-center justify-center">
             {!isMounted ? (
               <div className="w-full h-full bg-surface-secondary animate-pulse rounded-lg" />
             ) : matchDistributionData && matchDistributionData.some(d => d.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={matchDistributionData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <BarChart data={matchDistributionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-light)" />
                   <XAxis 
                     dataKey="range" 

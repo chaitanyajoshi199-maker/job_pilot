@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 
 type JobActionsProps = {
   company: string;
-  externalApplyUrl: string;
+  externalApplyUrl: string | null;
   sourceUrl: string;
 };
 

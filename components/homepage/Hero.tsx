@@ -3,13 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import posthog from "posthog-js";
+import { safeCapture } from "@/lib/posthog-client";
 
 export function Hero() {
   return (
-    <section className="relative w-full overflow-hidden pt-24 pb-16 flex flex-col items-center text-center px-4">
+    <section className="relative w-full overflow-hidden pt-12 sm:pt-20 md:pt-24 pb-12 sm:pb-16 flex flex-col items-center text-center px-4">
 
-      <div className="relative z-10 w-full flex flex-col items-center gap-6">
+      <div className="relative z-10 w-full flex flex-col items-center gap-4 sm:gap-6">
         {/* Soft multi-colored pastel mesh gradient */}
         <div
           className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-80 blur-[80px]"
@@ -22,23 +22,23 @@ export function Hero() {
             `
           }}
         />
-        <h1 className="text-[56px] leading-[1.1] font-bold text-text-darkest tracking-tight">
-          Job hunting is hard.<br />
+        <h1 className="text-3xl sm:text-4xl md:text-[56px] leading-[1.15] md:leading-[1.1] font-bold text-text-darkest tracking-tight max-w-4xl">
+          Job hunting is hard.<br className="hidden sm:inline" />
           Your tools shouldn&apos;t be.
         </h1>
 
-        <p className="text-lg text-text-secondary max-w-[600px]">
+        <p className="text-base sm:text-lg text-text-secondary max-w-[600px] px-2">
           Stop applying blind. JobPilot finds the jobs, researches the companies, and gives you everything you need to stand out.
         </p>
 
-        <div className="flex items-center gap-4 mt-2">
-          <Link href="/login">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mt-2 w-full sm:w-auto px-4">
+          <Link href="/login" className="w-full sm:w-auto">
             <Button
               variant="dark"
               size="lg"
-              className="px-6"
+              className="w-full sm:w-auto px-6 justify-center"
               onClick={() =>
-                posthog.capture("homepage_cta_clicked", {
+                safeCapture("homepage_cta_clicked", {
                   cta: "get_started",
                   position: "hero",
                 })
@@ -51,13 +51,13 @@ export function Hero() {
               </svg>
             </Button>
           </Link>
-          <Link href="/find-jobs">
+          <Link href="/find-jobs" className="w-full sm:w-auto">
             <Button
               variant="secondary"
               size="lg"
-              className="px-6"
+              className="w-full sm:w-auto px-6 justify-center"
               onClick={() =>
-                posthog.capture("homepage_cta_clicked", {
+                safeCapture("homepage_cta_clicked", {
                   cta: "find_first_match",
                   position: "hero",
                 })
@@ -69,25 +69,21 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="relative z-10 w-full max-w-[1000px] mt-16 rounded-2xl border border-border bg-surface p-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-[1000px] mt-8 sm:mt-16 rounded-xl sm:rounded-2xl border border-border bg-surface p-1 sm:p-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
         {/* Browser mockup header */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-surface-secondary">
-          {/* <div className="flex gap-1.5">
-            <div className="w-3 h-3 rounded-full bg-[#E5E7EB]" />
-            <div className="w-3 h-3 rounded-full bg-[#E5E7EB]" />
-            <div className="w-3 h-3 rounded-full bg-[#E5E7EB]" />
-          </div> */}
-          {/* <div className="mx-auto bg-surface border border-border rounded-md px-32 py-1 text-xs text-text-muted flex items-center gap-2">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            jobpilot.ai/dashboard
-          </div> */}
+        <div className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 border-b border-border bg-surface-secondary">
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#E5E7EB]" />
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#E5E7EB]" />
+            <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#E5E7EB]" />
+          </div>
         </div>
         <Image
           src="/images/dashboard-demo.png"
           alt="Dashboard Preview"
           width={2000}
           height={1000}
-          className="w-full h-auto object-cover rounded-b-xl"
+          className="w-full h-auto object-cover rounded-b-lg sm:rounded-b-xl"
         />
       </div>
     </section>

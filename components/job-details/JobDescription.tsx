@@ -1,7 +1,7 @@
 import { FileText } from "lucide-react";
 
 type JobDescriptionProps = {
-  aboutRole: string;
+  aboutRole: string | null;
   responsibilities?: string[] | null;
   requirements?: string[] | null;
   niceToHave?: string[] | null;
@@ -26,7 +26,7 @@ export function JobDescription({
     (benefits && benefits.length > 0);
 
   return (
-    <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6 w-full">
+    <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6 w-full">
       {/* Card Header */}
       <div className="flex items-center gap-3 border-b border-border-light pb-4">
         <div className="w-8 h-8 rounded-full bg-surface-tertiary flex items-center justify-center shrink-0 border border-border">

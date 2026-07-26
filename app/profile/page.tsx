@@ -5,8 +5,9 @@ import { Footer } from "@/components/layout/Footer";
 import { CompletionIndicator } from "@/components/profile/CompletionIndicator";
 import { ResumeSection } from "@/components/profile/ResumeSection";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { Profile } from "@/types/profile";
 
-function getCompletionDetails(profile: any) {
+function getCompletionDetails(profile: Profile | null) {
   const missingFields: string[] = [];
   let score = 0;
 
@@ -86,15 +87,15 @@ export default async function ProfilePage() {
   }
 
   // Fetch or create profile row
-  let profile = null;
-  const { data, error } = await insforge
+  let profile: Profile | null = null;
+  const { data } = await insforge
     .database.from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
 
   if (!data) {
-    const { data: newProfile, error: insertError } = await insforge
+    const { data: newProfile } = await insforge
       .database.from("profiles")
       .insert({
         id: user.id,
@@ -117,12 +118,13 @@ export default async function ProfilePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1 w-full max-w-[800px] mx-auto px-4 py-8 flex flex-col gap-6">
+      <main className="flex-1 w-full max-w-[800px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
         <CompletionIndicator
           completionPercentage={completionPercentage}
           missingFields={missingFields}
         />
         <ResumeSection
+          key={resumeUrl || "empty"}
           initialResumeUrl={resumeUrl}
           userId={user.id}
         />

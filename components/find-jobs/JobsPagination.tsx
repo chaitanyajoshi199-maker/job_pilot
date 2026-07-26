@@ -44,21 +44,21 @@ export function JobsPagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border w-full mt-4">
       {/* Count Range Status */}
-      <span className="text-xs text-text-secondary font-medium">
+      <span className="text-xs text-text-secondary font-medium text-center sm:text-left">
         Showing <span className="text-text-primary font-semibold">{startResult}</span> to{" "}
         <span className="text-text-primary font-semibold">{endResult}</span> of{" "}
         <span className="text-text-primary font-semibold">{totalResults}</span> results
       </span>
 
       {/* Pagination Controls */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {/* Previous Button */}
         <Button
           variant="secondary"
           size="sm"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="h-9 px-3 text-xs"
+          className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs"
         >
           Previous
         </Button>
@@ -69,7 +69,7 @@ export function JobsPagination({
             return (
               <span
                 key={`ellipses-${index}`}
-                className="h-9 w-9 flex items-center justify-center text-text-muted text-sm"
+                className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center text-text-muted text-xs sm:text-sm"
               >
                 ...
               </span>
@@ -83,7 +83,7 @@ export function JobsPagination({
             <button
               key={`page-${pageNum}`}
               onClick={() => onPageChange(pageNum)}
-              className={`h-9 w-9 flex items-center justify-center text-xs font-semibold rounded-md transition-all border ${
+              className={`h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center text-xs font-semibold rounded-md transition-all border ${
                 isActive
                   ? "bg-accent-muted border-accent text-accent"
                   : "bg-surface border-border text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
@@ -100,7 +100,7 @@ export function JobsPagination({
           size="sm"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="h-9 px-3 text-xs"
+          className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs"
         >
           Next
         </Button>

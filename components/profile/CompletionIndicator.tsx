@@ -17,8 +17,8 @@ export function CompletionIndicator({
   const isComplete = completionPercentage === 100;
 
   return (
-    <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex items-center justify-between gap-4 transition-all duration-200">
-      <div className="flex items-start gap-4">
+    <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col-reverse sm:flex-row items-center justify-between gap-4 transition-all duration-200">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3 sm:gap-4">
         {/* Icon */}
         <div
           className={`p-2 rounded-full flex items-center justify-center shrink-0 ${
@@ -34,7 +34,7 @@ export function CompletionIndicator({
         
         {/* Text and Tags */}
         <div className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
+          <h2 className="text-base font-semibold text-text-primary flex items-center justify-center sm:justify-start gap-2">
             {isComplete ? "Profile complete" : "Profile needs attention"}
           </h2>
           <p className="text-sm font-medium text-text-secondary">
@@ -43,7 +43,7 @@ export function CompletionIndicator({
               : "Complete the missing fields to improve your chance of getting tailored matches and generating quality resumes."}
           </p>
           {!isComplete && missingFields.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-1">
               {missingFields.map((field) => (
                 <span
                   key={field}

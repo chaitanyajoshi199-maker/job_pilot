@@ -14,7 +14,7 @@ export function MatchScore({
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* AI Match Reasoning Card */}
-      <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-4">
+      <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-4">
         <div className="flex items-center gap-2 text-text-slate-medium">
           <div className="w-8 h-8 rounded-full bg-success-lightest flex items-center justify-center shrink-0 border border-success-light/20">
             <Sparkles className="h-4 w-4 text-success" />
@@ -29,7 +29,7 @@ export function MatchScore({
       </div>
 
       {/* Required Skills vs Your Profile Card */}
-      <div className="bg-surface border border-border rounded-2xl p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
+      <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-[0px_1px_3px_rgba(0,0,0,0.1),_0px_1px_2px_-1px_rgba(0,0,0,0.1)] flex flex-col gap-6">
         <div>
           <h3 className="text-xs font-bold text-text-slate-medium tracking-wider uppercase">
             Required Skills vs Your Profile
