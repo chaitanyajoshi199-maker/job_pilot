@@ -92,7 +92,9 @@ className="bg-purple-500 text-gray-600"
 
   /* Error — red */
   --color-error: #ef4444;
-  --color-error-foreground: #ffffff;
+  --color-error-light: #fee2e2;
+  --color-error-lightest: #fef2f2;
+  --color-error-foreground: #991b1b;
 
   /* LinkedIn brand */
   --color-linkedin: #0a66c2;

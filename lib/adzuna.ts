@@ -83,7 +83,7 @@ export async function searchJobs(
     app_key: appKey,
     what: jobTitle,
     category: "it-jobs", // Always filter to IT jobs
-    results_per_page: "30",
+    results_per_page: "10",
     "content-type": "application/json",
   });
 
