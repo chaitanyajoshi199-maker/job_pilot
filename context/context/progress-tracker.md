@@ -51,7 +51,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Decisions Made During Build
 
 - **Feature 13 (Company Research Agent)**: Bypassed job board trackers (specifically `adzuna.`) by adding a server-side redirect follower.
-- **Serverless Timeout Safety (Feature 10)**: Reduced `results_per_page` from 30 to 10 in `lib/adzuna.ts` and created `netlify.toml` with a 26-second function timeout to prevent serverless function execution timeouts during Gemini batch scoring.
+- **Serverless Timeout Safety (Feature 10)**: Reduced `results_per_page` from 30 to 6 in `lib/adzuna.ts` to ensure execution completes within Netlify's 10-second serverless function timeout during Gemini batch scoring.
 - **Hyphenated Domain Checker**: Added a domain validation helper (`checkUrlExists`) on the server to check both hyphenated and non-hyphenated formats of multi-word companies (e.g. `arabian-private-holdings.com` vs `arabianprivateholdings.com`) using HEAD requests.
 - **Client-Side Fallback Domain Guessing**: Modified client fallback to use hyphenated URLs by default for multi-word company names when cached source data is empty, reducing "Server Not Found" DNS resolution issues.
 
